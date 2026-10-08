@@ -1,0 +1,164 @@
+ -- ATOMIC V8 FINAL - 420,420 DARK - Steal an Escape Police
+local WindUI = loadstring(game:HttpGet("https://raw.githubusercontent.com/Footagesus/WindUI/main/dist/main.lua"))()
+
+local Players = game:GetService("Players")
+local LP = Players.LocalPlayer
+local RS = game:GetService("ReplicatedStorage")
+local RemotesServer = RS.Remotes.Server
+local RunService = game:GetService("RunService")
+
+local Window = WindUI:CreateWindow({
+    Title = "ATOMIC",
+    Icon = "atom",
+    Author = "Steal an Escape Police",
+    Folder = "ATOMIC_ESCAPE",
+    Size = UDim2.fromOffset(420, 420),
+    Theme = "Dark",
+    Transparent = false,
+})
+
+local FarmTab = Window:Tab({ Title = "Farm", Icon = "zap" })
+local ShopTab = Window:Tab({ Title = "Shop", Icon = "shopping-cart" })
+local TPTab = Window:Tab({ Title = "Laci TP", Icon = "map-pin" })
+local CreditTab = Window:Tab({ Title = "Credits", Icon = "info" })
+
+-- KOORDINAT LACI (Urutan rapi)
+local Locations = {
+    {Name = "Castle", CFrame = CFrame.new(-1905.36719, 7.61343288, 83.6166306, -0.992723227, 2.01152304e-08, 0.120418392, 2.41179769e-08, 1, 3.17829034e-08, -0.120418392, 3.44558728e-08, -0.992723227)},
+    {Name = "Piramida", CFrame = CFrame.new(-1547.47693, 5.96031666, -82.0014496, 0.999297619, 5.28279587e-10, -0.0374735892, 2.41836079e-10, 1, 2.05463575e-08, 0.0374735892, -2.05409894e-08, 0.999297619)},
+    {Name = "Military Base", CFrame = CFrame.new(-1269.06482, 3.77307415, 99.6902161, -0.967379928, -1.26041693e-08, 0.253330082, -3.47094868e-08, 1, -8.27895761e-08, -0.253330082, -8.88819329e-08, -0.967379928)},
+    {Name = "Casino", CFrame = CFrame.new(-991.101257, 8.00797367, -83.163269, 0.975513399, -2.86982749e-09, 0.219940066, 2.25761076e-10, 1, 1.20468933e-08, -0.219940066, -1.17022516e-08, 0.975513399)},
+    {Name = "Museum", CFrame = CFrame.new(-740.244385, 7.23949432, 77.2525253, -0.956355512, 7.72409869e-09, 0.292205691, -2.49761705e-08, 1, -1.081779e-07, -0.292205691, -1.10754705e-07, -0.956355512)},
+    {Name = "Jewelry", CFrame = CFrame.new(-536.287292, 4.04691315, -83.5880737, 0.966807604, -1.64138854e-08, 0.255505502, 5.82919754e-11, 1, 6.40202558e-08, -0.255505502, -6.18803782e-08, 0.966807604)},
+    {Name = "Mark", CFrame = CFrame.new(-333.692322, 3.86457825, 99.1935577, -0.966022134, 1.52213815e-08, 0.258459449, 1.94704537e-08, 1, 1.38803493e-08, -0.258459449, 1.84410478e-08, -0.966022134)},
+    {Name = "Bank", CFrame = CFrame.new(-168.266602, 6.01481771, -91.5679703, 0.942389786, -7.85953489e-08, 0.334516883, 5.27062305e-08, 1, 8.64695835e-08, -0.334516883, -6.38569233e-08, 0.942389786)},
+    {Name = "House", CFrame = CFrame.new(-12.8906078, 5.73241138, 84.9212036, -0.946517587, -5.77386938e-09, 0.322652221, 2.72473238e-10, 1, 1.86943385e-08, -0.322652221, 1.77824351e-08, -0.946517587)},
+}
+
+getgenv().SafeZonePos = CFrame.new(68.8956451, 3.52368259, 0.647551358, 0.0218335167, 9.34823348e-08, 0.999761641, -2.36024622e-08, 1, -9.29891826e-08, -0.999761641, -2.15665548e-08, 0.0218335167)
+
+-- TELEPORT DENGAN ANTI-RUBBERBAND SUPER KETAT
+local function TP(cf)
+    pcall(function()
+        local char = LP.Character
+        if char and char:FindFirstChild("HumanoidRootPart") then
+            local hrp = char.HumanoidRootPart
+            hrp.AssemblyLinearVelocity = Vector3.new(0, 0, 0)
+            hrp.AssemblyAngularVelocity = Vector3.new(0, 0, 0)
+            hrp.CFrame = cf + Vector3.new(0, 3, 0)
+            
+            task.defer(function()
+                if char and hrp then
+                    hrp.AssemblyLinearVelocity = Vector3.new(0, 0, 0)
+                    hrp.CFrame = cf + Vector3.new(0, 3, 0)
+                end
+            end)
+        end
+    end)
+end
+
+-- WALKSPEED SUPER KETAT ANTI DETECT
+getgenv().WalkSpeedValue = 100
+getgenv().WSEnabled = false
+getgenv().WSConn = nil
+getgenv().OldWS = 16
+
+pcall(function()
+    local mt = getrawmetatable(game)
+    local oldNamecall
+    oldNamecall = hookmetamethod(game, "__namecall", function(self,...)
+        local method = getnamecallmethod()
+        if method == "Kick" and self == LP then
+            return nil
+        end
+        return oldNamecall(self,...)
+    end)
+end)
+
+local function StartSuperAntiDetect()
+    if getgenv().WSConn then getgenv().WSConn:Disconnect() end
+    getgenv().WSConn = RunService.Heartbeat:Connect(function()
+        if not getgenv().WSEnabled then return end
+        pcall(function()
+            local char = LP.Character
+            if not char then return end
+            local hum = char:FindFirstChildOfClass("Humanoid")
+            local hrp = char:FindFirstChild("HumanoidRootPart")
+            if hum and hrp then
+                if hum.WalkSpeed ~= 16 then
+                    hum.WalkSpeed = 16
+                end
+                if hum.MoveDirection.Magnitude > 0 then
+                    hrp.CFrame = hrp.CFrame + hum.MoveDirection * (getgenv().WalkSpeedValue / 60)
+                end
+            end
+        end)
+    end)
+end
+
+LP.CharacterAdded:Connect(function()
+    task.wait(1)
+    if getgenv().WSEnabled then StartSuperAntiDetect() end
+end)
+
+-- FARM TAB
+FarmTab:Section({ Title = "Main Farm" })
+FarmTab:Toggle({ Title = "Auto Rebirth", Value = false, Callback = function(v) getgenv().AReb=v task.spawn(function() while getgenv().AReb do pcall(function() RemotesServer.Rebirth:FireServer("Rebirth") end) task.wait(0.5) end end) end })
+
+FarmTab:Section({ Title = "Tycoon" })
+FarmTab:Toggle({ Title = "Auto Upgrade Plot", Value = false, Callback = function(v) getgenv().APlot=v task.spawn(function() while getgenv().APlot do pcall(function() RemotesServer.PurchaseSlot:FireServer() end) task.wait(0.5) end end) end })
+FarmTab:Toggle({ Title = "Auto Upgrade Barang 1-40", Value = false, Callback = function(v) getgenv().AItem=v task.spawn(function() while getgenv().AItem do for i=1,40 do if not getgenv().AItem then break end pcall(function() RemotesServer.UpgradeItem:FireServer(tostring(i)) end) task.wait(0.1) end task.wait(0.5) end end) end })
+FarmTab:Toggle({ Title = "Auto Collect Money 1-40", Value = false, Callback = function(v) getgenv().AMoney=v task.spawn(function() while getgenv().AMoney do for i=1,40 do if not getgenv().AMoney then break end pcall(function() RemotesServer.ClaimEarnings:FireServer(tostring(i)) end) task.wait(0.06) end task.wait(0.5) end end) end })
+
+FarmTab:Section({ Title = "WalkSpeed Super Anti-Detect [500 MAX]" })
+FarmTab:Slider({ Title = "Speed", Value = { Min = 16, Max = 500, Default = 100 }, Callback = function(v) getgenv().WalkSpeedValue = v end })
+FarmTab:Toggle({
+    Title = "Enable Super Anti-Detect",
+    Desc = "Bypass ketat - server baca 16, client 500",
+    Value = false,
+    Callback = function(v)
+        getgenv().WSEnabled = v
+        if v then StartSuperAntiDetect()
+        else if getgenv().WSConn then getgenv().WSConn:Disconnect() end if LP.Character and LP.Character:FindFirstChildOfClass("Humanoid") then LP.Character:FindFirstChildOfClass("Humanoid").WalkSpeed = 16 end end
+    end
+})
+
+-- SHOP TAB
+ShopTab:Section({ Title = "Gears" })
+local Gears = {"Gold Slaphand","Diamond Slaphand","Lava Slaphand","Void Slaphand","Frying Pan"}
+getgenv().SGear = Gears[1]
+ShopTab:Dropdown({ Title = "Select Gear", Values = Gears, Value = Gears[1], Callback = function(v) getgenv().SGear=v end })
+ShopTab:Button({ Title = "Buy Gear", Callback = function() RemotesServer.PurchaseGear:FireServer(getgenv().SGear) end })
+ShopTab:Button({ Title = "Buy ALL Gears", Callback = function() for _,g in ipairs(Gears) do pcall(function() RemotesServer.PurchaseGear:FireServer(g) end) task.wait(0.3) end end })
+
+ShopTab:Section({ Title = "Trails" })
+local Trails = {"Blue","Orange","Purple","Gold","Red","Rainbow"}
+getgenv().STrail = "Purple"
+ShopTab:Dropdown({ Title = "Select Trail", Values = Trails, Value = "Purple", Callback = function(v) getgenv().STrail=v end })
+ShopTab:Button({ Title = "Buy Trail", Callback = function() RemotesServer.PurchaseTrail:FireServer(getgenv().STrail) end })
+
+ShopTab:Section({ Title = "Treadmill" })
+local Treads = {"Gold","Ruby","Glacier","Celestial","Nebula","Lunar","Sakura","Toxic","Hazard","Magma","Candy","Ancient","Angel"}
+getgenv().STread = "Gold"
+ShopTab:Dropdown({ Title = "Select Treadmill", Values = Treads, Value = "Gold", Callback = function(v) getgenv().STread=v end })
+ShopTab:Button({ Title = "Buy Treadmill", Callback = function() RemotesServer.PurchaseTreadmill:FireServer(getgenv().STread) end })
+ShopTab:Toggle({ Title = "Auto Treadmill Berurutan", Value = false, Callback = function(v) getgenv().ATread=v task.spawn(function() while getgenv().ATread do for _,t in ipairs(Treads) do if not getgenv().ATread then break end pcall(function() RemotesServer.PurchaseTreadmill:FireServer(t) end) task.wait(0.7) end task.wait(1) end end) end })
+
+-- TP TAB - SAFE ZONE & LACI
+TPTab:Section({ Title = "Quick Safe Zone (Habis Nyolong)" })
+TPTab:Button({ Title = "TP TO SAFE ZONE", Callback = function() TP(getgenv().SafeZonePos) end })
+TPTab:Button({ Title = "SET SAFE ZONE POSISI SEKARANG", Callback = function() if LP.Character and LP.Character:FindFirstChild("HumanoidRootPart") then getgenv().SafeZonePos = LP.Character.HumanoidRootPart.CFrame end end })
+
+TPTab:Section({ Title = "Teleport Laci - Steal an Escape Police" })
+for _, loc in ipairs(Locations) do
+    TPTab:Button({ Title = "TP to "..loc.Name, Callback = function() TP(loc.CFrame) end })
+end
+
+-- CREDITS TAB
+CreditTab:Section({ Title = "Credits Info" })
+CreditTab:Paragraph({ Title = "Script Name", Desc = "Steal an Escape Police - Atomic Hub" })
+CreditTab:Paragraph({ Title = "Created By", Desc = "ATOMIC Dev Team\nUI: WindUI v1.6.66\nSize: 420x420 Dark Theme" })
+CreditTab:Paragraph({ Title = "TikTok", Desc = "tiktok.com/@kyzen868" })
+CreditTab:Button({ Title = "Copy TikTok kyzen868", Callback = function() setclipboard("tiktok.com/@kyzen868") end })
+
+Window:SelectTab(1)
