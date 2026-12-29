@@ -1,0 +1,847 @@
+local Players=game:GetService("Players")
+local UIS=game:GetService("UserInputService")
+local TS=game:GetService("TweenService")
+local player=Players.LocalPlayer
+local parent=(gethui and gethui()) or player:WaitForChild("PlayerGui")
+for _,n in ipairs({"VyrexWindow","XyroWindow"}) do local old=parent:FindFirstChild(n) if old then old:Destroy() end end
+local env=(getgenv and getgenv()) or {}
+local IconsV2=env.VyrexIcons
+if not IconsV2 then pcall(function() IconsV2=loadstring(game:HttpGetAsync("https://raw.githubusercontent.com/Footagesus/Icons/main/Main-v2.lua"))() if IconsV2.SetIconsType then IconsV2.SetIconsType("lucide") end env.VyrexIcons=IconsV2 end) end
+local function lucideIcon(p,name,x,y,size,color)
+ local img=Instance.new("ImageLabel") img.Position=UDim2.fromOffset(x,y) img.Size=UDim2.fromOffset(size,size)
+ img.BackgroundTransparency=1 img.ImageColor3=color img.ZIndex=6
+ pcall(function() local ic=IconsV2 and IconsV2.GetIcon and IconsV2.GetIcon(name) if type(ic)=="string" then img.Image=ic end end) img.Parent=p return img
+end
+local LOGO="rbxthumb://type=Asset&id=113827603342433&w=420&h=420"
+local function hex(h) return Color3.fromHex(h) end
+local BORDER,CARD,CARD2,LIGHT,GRAY,DIM,GREEN=hex("#2A2A2E"),hex("#161618"),hex("#1E1E20"),hex("#F5F5F8"),hex("#9E9EA6"),hex("#696971"),hex("#2DFF8C")
+local BOLD=Enum.Font.MontserratBold
+local SIDE=150
+local function make(c,p,to) local o=Instance.new(c) for k,v in pairs(p) do o[k]=v end o.Parent=to return o end
+local function round(o,r) make("UICorner",{CornerRadius=UDim.new(0,r)},o) end
+local function stroke(o,c,t) return make("UIStroke",{Color=c or BORDER,Thickness=math.max(t or 1,1),ApplyStrokeMode=Enum.ApplyStrokeMode.Border},o) end
+local activeTweens={}
+local function tween(o,t,p,style,dir)
+ local list=activeTweens[o] or {} activeTweens[o]=list
+ for i=#list,1,-1 do
+  local record=list[i] local conflict=false
+  for property in pairs(p) do if record.properties[property] then conflict=true break end end
+  if conflict then record.tween:Cancel() table.remove(list,i) end
+ end
+ local tw=TS:Create(o,TweenInfo.new(t,style or Enum.EasingStyle.Quint,dir or Enum.EasingDirection.Out),p)
+ local properties={} for property in pairs(p) do properties[property]=true end
+ local record={tween=tw,properties=properties}
+ table.insert(list,record)
+ tw.Completed:Connect(function()
+  local current=activeTweens[o] if not current then return end
+  local index=table.find(current,record) if index then table.remove(current,index) end
+  if #current==0 then activeTweens[o]=nil end
+ end)
+ tw:Play() return tw
+end
+local function text(to,str,pos,size,fs,color,align) return make("TextLabel",{Text=str,Position=pos,Size=size,BackgroundTransparency=1,Font=BOLD,TextSize=fs,TextColor3=color or LIGHT,TextXAlignment=align or Enum.TextXAlignment.Left,TextYAlignment=Enum.TextYAlignment.Center,ZIndex=6},to) end
+local function box(to,x,y,w,h,color,r) local f=make("Frame",{Position=UDim2.fromOffset(x,y),Size=UDim2.fromOffset(w,h),BackgroundColor3=color,BorderSizePixel=0},to) if r then round(f,r) end return f end
+local function gradient(o,rot,stops) return make("UIGradient",{Rotation=rot,Color=ColorSequence.new(stops)},o) end
+local function grad(o,rot) return gradient(o,rot or 120,{ColorSequenceKeypoint.new(0,hex("#FFFFFF")),ColorSequenceKeypoint.new(.45,hex("#B8B8C0")),ColorSequenceKeypoint.new(1,hex("#66666E"))}) end
+local function fadeLine(parent,x,y,w,h,vertical)
+ local f=box(parent,x,y,w,h,hex("#3A3A3E")) f.ZIndex=5
+ make("UIGradient",{Rotation=vertical and 90 or 0,Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,1),NumberSequenceKeypoint.new(.15,.6),NumberSequenceKeypoint.new(.35,.25),NumberSequenceKeypoint.new(.5,.1),NumberSequenceKeypoint.new(.65,.25),NumberSequenceKeypoint.new(.85,.6),NumberSequenceKeypoint.new(1,1)})},f)
+ return f
+end
+
+local gui=make("ScreenGui",{Name="XyroWindow",ResetOnSpawn=false,DisplayOrder=999,IgnoreGuiInset=true},parent)
+
+local main=make("Frame",{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.new(.5,0,.5,28),Size=UDim2.fromOffset(660,392),BackgroundColor3=hex("#0B0B0D"),BorderSizePixel=0,ClipsDescendants=false},gui)
+round(main,14) local mainStroke=stroke(main,hex("#4A4A52")) mainStroke.LineJoinMode=Enum.LineJoinMode.Round
+make("UIGradient",{Rotation=90,Color=ColorSequence.new({ColorSequenceKeypoint.new(0,hex("#55555F")),ColorSequenceKeypoint.new(.5,hex("#2A2A2E")),ColorSequenceKeypoint.new(1,hex("#17171A"))})},mainStroke)
+gradient(main,115,{ColorSequenceKeypoint.new(0,hex("#1D1D21")),ColorSequenceKeypoint.new(.35,hex("#0B0B0D")),ColorSequenceKeypoint.new(.7,hex("#040405")),ColorSequenceKeypoint.new(1,hex("#15151A"))})
+local scale=make("UIScale",{},main)
+local bottomLine=make("Frame",{AnchorPoint=Vector2.new(.5,1),Position=UDim2.new(.5,0,1,-1),Size=UDim2.new(1,-180,0,2),BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=.55,BorderSizePixel=0,ZIndex=50},main) round(bottomLine,1)
+gradient(bottomLine,0,{ColorSequenceKeypoint.new(0,Color3.new(1,1,1)),ColorSequenceKeypoint.new(.5,Color3.new(1,1,1)),ColorSequenceKeypoint.new(1,Color3.new(1,1,1))})
+bottomLine:FindFirstChildOfClass("UIGradient").Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,1),NumberSequenceKeypoint.new(.25,.45),NumberSequenceKeypoint.new(.75,.45),NumberSequenceKeypoint.new(1,1)})
+local shadow=make("ImageLabel",{AnchorPoint=Vector2.new(.5,.5),Size=UDim2.fromOffset(708,440),BackgroundTransparency=1,Image="rbxassetid://6014261993",ImageColor3=Color3.new(0,0,0),ImageTransparency=.4,ScaleType=Enum.ScaleType.Slice,SliceCenter=Rect.new(49,49,450,450),ZIndex=0},gui)
+local shadowScale=make("UIScale",{},shadow)
+local function syncShadow()
+ shadow.Position=main.Position+UDim2.fromOffset(0,6)
+ shadow.Visible=main.Visible
+ shadowScale.Scale=scale.Scale
+end
+main:GetPropertyChangedSignal("Position"):Connect(syncShadow)
+main:GetPropertyChangedSignal("Visible"):Connect(syncShadow)
+scale:GetPropertyChangedSignal("Scale"):Connect(syncShadow)
+syncShadow()
+local maximized=false
+local mainPos
+local function baseScale() local cam=workspace.CurrentCamera local v=cam and cam.ViewportSize or Vector2.new(1280,720) return math.min(1,(v.X-190)/660,(v.Y-56)/500) end
+local function maxScale() local cam=workspace.CurrentCamera local v=cam and cam.ViewportSize or Vector2.new(1280,720) return math.min(1.8,(v.X-16)/660,(v.Y-72)/392) end
+local base=baseScale() local defaultScale=base local camConn
+local function hookCamera()
+ if camConn then camConn:Disconnect() end
+ local cam=workspace.CurrentCamera if not cam then return end
+ camConn=cam:GetPropertyChangedSignal("ViewportSize"):Connect(function()
+  defaultScale=baseScale()
+  if not maximized then base=defaultScale
+  else base=maxScale() end
+  if main.Visible and scale.Scale>base*.97 then tween(scale,.25,{Scale=base}) end
+ end)
+end
+hookCamera()
+local cameraChangedConn=workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(hookCamera)
+
+local headerBg=box(main,1,1,658,40,hex("#0E0E10"),15) gradient(headerBg,0,{ColorSequenceKeypoint.new(0,hex("#1A1A1F")),ColorSequenceKeypoint.new(.5,hex("#0A0A0C")),ColorSequenceKeypoint.new(1,hex("#17171C"))})
+
+local top=make("Frame",{Size=UDim2.new(1,0,0,40),BackgroundTransparency=1,Active=true,ZIndex=5},main)
+local logoBg=box(top,10,6,28,28,CARD,8) grad(logoBg) stroke(logoBg,hex("#3F3F46"),1.5)
+local logo=make("ImageLabel",{Size=UDim2.fromScale(1,1),BackgroundTransparency=1,Image=LOGO,ScaleType=Enum.ScaleType.Crop,ZIndex=6},logoBg) round(logo,8)
+local titleLabel=text(top,"X Y R O",UDim2.fromOffset(46,0),UDim2.fromOffset(150,40),15) titleLabel.ZIndex=6
+local logoLetter=text(logoBg,"X",UDim2.fromScale(0,0),UDim2.fromScale(1,1),16,GREEN,Enum.TextXAlignment.Center) logoLetter.ZIndex=7 logoLetter.Visible=false
+fadeLine(top,SIDE,11,1,18,true)
+local mapPill=box(top,0,8,230,24,CARD,12) mapPill.AnchorPoint=Vector2.new(.5,0) mapPill.Position=UDim2.new(.5,0,0,8) mapPill.ZIndex=5 stroke(mapPill)
+local mapText=text(mapPill,"Loading...",UDim2.fromOffset(10,0),UDim2.new(1,-20,1,0),12,LIGHT,Enum.TextXAlignment.Center)
+mapText.TextTruncate=Enum.TextTruncate.AtEnd
+task.spawn(function() local ok,info=pcall(function() return game:GetService("MarketplaceService"):GetProductInfo(game.PlaceId) end) mapText.Text=ok and info.Name or "Unknown Map" end)
+
+local function topBtn(x) local b=make("TextButton",{Text="",Position=UDim2.new(1,x,0,5),Size=UDim2.fromOffset(30,30),BackgroundColor3=CARD2,BackgroundTransparency=1,AutoButtonColor=false,BorderSizePixel=0,ZIndex=6},top) round(b,8) return b end
+local maxBtn=topBtn(-98) lucideIcon(maxBtn,"scan",7,7,16,GRAY)
+local minBtn=topBtn(-66) lucideIcon(minBtn,"minus",7,7,16,GRAY)
+local closeBtn=topBtn(-34) lucideIcon(closeBtn,"x",7,7,16,GRAY)
+local function pressFx(btn,hover)
+ btn.MouseEnter:Connect(function() tween(btn,.2,{BackgroundColor3=hover or CARD2,BackgroundTransparency=0}) end)
+ btn.MouseLeave:Connect(function() tween(btn,.25,{BackgroundTransparency=1}) end)
+ btn.MouseButton1Down:Connect(function() tween(btn,.12,{BackgroundColor3=hover or CARD2,BackgroundTransparency=0}) end)
+ btn.MouseButton1Up:Connect(function() tween(btn,.25,{BackgroundTransparency=1}) end)
+end
+pressFx(minBtn) pressFx(maxBtn) pressFx(closeBtn,hex("#BE2D37"))
+
+fadeLine(main,14,40,632,1,false)
+local vLine=fadeLine(main,SIDE,40,1,340,true)
+
+local content=make("Frame",{Position=UDim2.fromOffset(SIDE+1,41),Size=UDim2.new(1,-SIDE-1,1,-41),BackgroundTransparency=1,ClipsDescendants=true},main)
+
+local sections={}
+local sideScroll=make("ScrollingFrame",{Position=UDim2.fromOffset(0,44),Size=UDim2.fromOffset(SIDE,256),BackgroundTransparency=1,BorderSizePixel=0,ScrollBarThickness=3,ScrollBarImageColor3=hex('#3A3A42'),CanvasSize=UDim2.new(),ZIndex=5},main)
+local sectionDefs={
+ {"Community",{{"image","Media"},{"messages-square","Chat"},{"bot","Chat bot"}}},
+ {"Core",{{"house","Home"}}},
+ {"App",{{"settings","Settings"},{"award","Credits"}}},
+}
+for _,def in ipairs(sectionDefs) do
+ local head=make("TextButton",{Text="",Position=UDim2.fromOffset(10,52),Size=UDim2.fromOffset(SIDE-20,32),BackgroundColor3=CARD2,BackgroundTransparency=1,AutoButtonColor=false,BorderSizePixel=0,ZIndex=6},sideScroll)
+ round(head,8)
+ local lb=text(head,def[1],UDim2.fromOffset(12,0),UDim2.fromOffset(90,32),12)
+ local chev=lucideIcon(head,"chevron-down",SIDE-44,9,14,DIM) chev.Rotation=180
+ local secLine=nil
+ local startOpen=true local sec={head=head,label=lb,chev=chev,subs={},open=startOpen,name=def[1],line=secLine} chev.Rotation=startOpen and 180 or 0
+ for _,it in ipairs(def[2]) do
+  local sub=make("TextButton",{Text="",Position=UDim2.fromOffset(26,52),Size=UDim2.fromOffset(SIDE-36,26),BackgroundColor3=CARD2,BackgroundTransparency=1,AutoButtonColor=false,BorderSizePixel=0,ZIndex=9,Visible=true},sideScroll)
+  round(sub,8)
+  local ic=lucideIcon(sub,it[1],8,5,15,GRAY)
+  local tx=text(sub,it[2],UDim2.fromOffset(30,0),UDim2.fromOffset(80,26),12) tx.ZIndex=10 ic.ZIndex=10
+  sub.MouseEnter:Connect(function() if not sub:GetAttribute('active') then tween(sub,.2,{BackgroundColor3=CARD2,BackgroundTransparency=0}) end tween(ic,.2,{ImageColor3=LIGHT}) end)
+  sub.MouseLeave:Connect(function() if not sub:GetAttribute('active') then tween(sub,.25,{BackgroundTransparency=1}) end tween(ic,.25,{ImageColor3=GRAY}) end)
+  sub.Visible=sec.open sec.subs[#sec.subs+1]={btn=sub,icon=ic,tx=tx,name=it[2]}
+ end
+ sections[#sections+1]=sec
+end
+local function layoutSections(anim)
+ local y=6
+ for _,sec in ipairs(sections) do
+  if anim then tween(sec.head,.35,{Position=UDim2.fromOffset(10,y)}) else sec.head.Position=UDim2.fromOffset(10,y) end
+  for i,sb in ipairs(sec.subs) do
+   local sp=UDim2.fromOffset(26,y+i*28)
+   if anim then tween(sb.btn,.35,{Position=sp}) else sb.btn.Position=sp end
+  end
+  if sec.line then
+   local lh=sec.open and (#sec.subs*28-2) or 0
+   sec.line.Visible=sec.open
+   if anim then tween(sec.line,.35,{Position=UDim2.fromOffset(17,y+34),Size=UDim2.fromOffset(1,lh)}) else sec.line.Position=UDim2.fromOffset(17,y+34) sec.line.Size=UDim2.fromOffset(1,lh) end
+  end
+  y+=32+(sec.open and #sec.subs*28 or 0)
+ end
+ sideScroll.CanvasSize=UDim2.fromOffset(0,y+4)
+end
+local function setSection(sec,open)
+ if sec.open==open then return end
+ sec.open=open sec.gen=(sec.gen or 0)+1
+ TS:Create(sec.chev,TweenInfo.new(.45,Enum.EasingStyle.Sine,Enum.EasingDirection.InOut),{Rotation=open and 180 or 0}):Play()
+ if open then
+  for _,sb in ipairs(sec.subs) do
+   sb.btn.Visible=true
+   sb.icon.ImageTransparency=0
+   sb.tx.TextTransparency=0
+  end
+ else
+  for _,sb in ipairs(sec.subs) do sb.btn.Visible=false end
+ end
+ layoutSections(true)
+end
+for _,sec in ipairs(sections) do
+ sec.head.MouseEnter:Connect(function() tween(sec.head,.2,{BackgroundTransparency=0}) end)
+ sec.head.MouseLeave:Connect(function() tween(sec.head,.25,{BackgroundTransparency=1}) end)
+ sec.head.Activated:Connect(function() setSection(sec,not sec.open) end)
+end
+local pageTitle=text(content,"",UDim2.fromOffset(18,14),UDim2.fromOffset(200,22),16) pageTitle.ZIndex=20
+local pages={}
+for _,sec in ipairs(sections) do for _,sb in ipairs(sec.subs) do
+ local nm=sb.name
+ local pg=make("CanvasGroup",{GroupTransparency=0,Position=UDim2.fromOffset(18,48),Size=UDim2.new(1,-36,1,-102),BackgroundColor3=hex("#141418"),BackgroundTransparency=1,BorderSizePixel=0,Visible=false,ZIndex=10},content)
+ pages[nm]=pg
+end end
+local currentPage=nil
+local indicator=box(sideScroll,18,0,6,6,Color3.new(1,1,1),3)
+indicator.ZIndex=12 indicator.Visible=false
+local activeBtn
+local function moveIndicator(anim)
+ if not activeBtn then return end
+ indicator.Visible=activeBtn.Visible
+ local pos=UDim2.fromOffset(26+(SIDE-36)-16,activeBtn.Position.Y.Offset+12)
+ if anim then tween(indicator,.3,{Position=pos}) else indicator.Position=pos end
+end
+for _,sec in ipairs(sections) do for _,sb in ipairs(sec.subs) do
+ local function follow() if activeBtn==sb.btn then moveIndicator(false) end end
+ sb.btn:GetPropertyChangedSignal("Position"):Connect(follow)
+ sb.btn:GetPropertyChangedSignal("Visible"):Connect(follow)
+end end
+local function openPage(nm)
+ for _,sec in ipairs(sections) do for _,sb in ipairs(sec.subs) do if sb.name==nm then setSection(sec,true) end end end
+ if currentPage==nm then return end currentPage=nm
+ for _,sec in ipairs(sections) do for _,sb in ipairs(sec.subs) do
+  local on=sb.name==nm
+  sb.btn:SetAttribute('active',on)
+  sb.btn.BackgroundColor3=on and hex("#26262C") or CARD2 sb.btn.BackgroundTransparency=on and 0 or 1
+ end end
+ for _,sec in ipairs(sections) do for _,sb in ipairs(sec.subs) do
+  if sb.name==nm then activeBtn=sb.btn end
+ end end
+ moveIndicator(indicator.Visible)
+ local pg=pages[nm] if not pg then return end
+ for k,o in pairs(pages) do if k~=nm then o.Visible=false o.GroupTransparency=1 end end
+ currentPage=nm
+ pg.Visible=true pg.GroupTransparency=1 pg.Position=UDim2.fromOffset(18,62)
+ tween(pg,.45,{Position=UDim2.fromOffset(18,48),GroupTransparency=0})
+ pageTitle.Text=nm pageTitle.Position=UDim2.fromOffset(18,22) pageTitle.TextTransparency=1
+ tween(pageTitle,.4,{Position=UDim2.fromOffset(18,14),TextTransparency=0})
+end
+for _,sec in ipairs(sections) do for _,sb in ipairs(sec.subs) do sb.btn.Activated:Connect(function() openPage(sb.name) end) end end
+layoutSections(false)
+openPage("Home")
+
+local searchBg=box(main,12,306,SIDE-24,28,hex("#101013"),8) searchBg.ZIndex=20 local searchStroke=stroke(searchBg)
+local searchIcon=lucideIcon(searchBg,"search",9,7,14,GRAY) searchIcon.ZIndex=21
+local searchBox=make("TextBox",{Position=UDim2.fromOffset(29,0),Size=UDim2.new(1,-33,1,0),BackgroundTransparency=1,Font=BOLD,TextSize=12,TextColor3=LIGHT,PlaceholderText="Search...",PlaceholderColor3=DIM,Text="",ClearTextOnFocus=false,TextXAlignment=Enum.TextXAlignment.Left,ZIndex=21},searchBg)
+searchBox.Focused:Connect(function() tween(searchStroke,.3,{Color=hex("#55555C")}) tween(searchIcon,.3,{ImageColor3=LIGHT}) end)
+searchBox.FocusLost:Connect(function() tween(searchStroke,.3,{Color=BORDER}) tween(searchIcon,.3,{ImageColor3=GRAY}) end)
+
+fadeLine(main,14,346,632,1,false)
+local verPill=box(main,0,0,54,18,hex("#0E2E1B"),9) verPill.AnchorPoint=Vector2.new(1,1) verPill.Position=UDim2.new(1,-10,1,-8) verPill.ZIndex=22 stroke(verPill,GREEN,1)
+local verTx=text(verPill,"V1.0.0",UDim2.fromOffset(0,0),UDim2.fromScale(1,1),10,GREEN,Enum.TextXAlignment.Center) verTx.ZIndex=23
+local avatar=make("ImageLabel",{Position=UDim2.fromOffset(12,353),Size=UDim2.fromOffset(30,30),BackgroundColor3=CARD,Image="rbxthumb://type=AvatarHeadShot&id="..player.UserId.."&w=150&h=150",ZIndex=6},main)
+round(avatar,14) stroke(avatar)
+local dotOnline=box(main,33,375,9,9,GREEN,5) dotOnline.ZIndex=7 stroke(dotOnline,hex("#050506"),2)
+local nameText=text(main,player.DisplayName,UDim2.fromOffset(49,352),UDim2.fromOffset(95,15),12) nameText.TextTruncate=Enum.TextTruncate.AtEnd
+local userText=text(main,"@"..player.Name,UDim2.fromOffset(49,368),UDim2.fromOffset(95,13),11,DIM) userText.TextTruncate=Enum.TextTruncate.AtEnd
+
+local openBtn=make("ImageButton",{Visible=false,Position=UDim2.new(0,34,0,82),Size=UDim2.fromOffset(58,58),BackgroundColor3=hex("#0A0A0C"),AutoButtonColor=false,Image=LOGO,ScaleType=Enum.ScaleType.Crop},gui)
+round(openBtn,14) local obStroke=stroke(openBtn) obStroke.LineJoinMode=Enum.LineJoinMode.Round
+local openScale=make("UIScale",{Scale=0},openBtn)
+mainPos=main.Position
+local Lighting=game:GetService("Lighting")
+local oldBlur=Lighting:FindFirstChild("VyrexBlur") if oldBlur then oldBlur:Destroy() end
+local blur=make("BlurEffect",{Name="VyrexBlur",Size=0,Enabled=false},Lighting)
+gui.Destroying:Connect(function() if blur then blur:Destroy() end end)
+local function setBlur(on)
+ blur.Enabled=true
+ local tw=TS:Create(blur,TweenInfo.new(on and .45 or .3,Enum.EasingStyle.Quint,Enum.EasingDirection.Out),{Size=on and 14 or 0})
+ tw:Play()
+ if not on then tw.Completed:Connect(function(st) if st==Enum.PlaybackState.Completed and blur.Size==0 then blur.Enabled=false end end) end
+end
+local showGen=0
+local function show(vis)
+ showGen+=1 local g=showGen setBlur(vis)
+ if vis then
+  openBtn.Visible=false openScale.Scale=0
+  main.Visible=true scale.Scale=base*.96
+  main.Position=UDim2.new(mainPos.X.Scale,mainPos.X.Offset,mainPos.Y.Scale,mainPos.Y.Offset+44)
+  TS:Create(scale,TweenInfo.new(.55,Enum.EasingStyle.Quint,Enum.EasingDirection.Out),{Scale=base}):Play()
+  TS:Create(main,TweenInfo.new(.55,Enum.EasingStyle.Quint,Enum.EasingDirection.Out),{Position=mainPos}):Play()
+ else
+  local tw=TS:Create(scale,TweenInfo.new(.35,Enum.EasingStyle.Quint,Enum.EasingDirection.In),{Scale=base*.96})
+  TS:Create(main,TweenInfo.new(.35,Enum.EasingStyle.Quint,Enum.EasingDirection.In),{Position=UDim2.new(mainPos.X.Scale,mainPos.X.Offset,mainPos.Y.Scale,mainPos.Y.Offset+44)}):Play()
+  tw:Play()
+  tw.Completed:Connect(function(st) if st==Enum.PlaybackState.Completed and g==showGen then main.Visible=false main.Position=mainPos end end)
+  return tw
+ end
+end
+setBlur(true)
+minBtn.Activated:Connect(function()
+ show(false) local g=showGen
+ task.delay(.18,function() if g~=showGen then return end
+  openBtn.Visible=true openBtn.ImageTransparency=1 openBtn.BackgroundTransparency=1 obStroke.Transparency=1 openScale.Scale=0
+  TS:Create(openBtn,TweenInfo.new(.3,Enum.EasingStyle.Quint,Enum.EasingDirection.Out),{ImageTransparency=0,BackgroundTransparency=0}):Play()
+  TS:Create(obStroke,TweenInfo.new(.3,Enum.EasingStyle.Quint,Enum.EasingDirection.Out),{Transparency=0}):Play()
+  TS:Create(openScale,TweenInfo.new(.45,Enum.EasingStyle.Back,Enum.EasingDirection.Out),{Scale=1}):Play()
+ end)
+end)
+local preMaxPos
+local function toggleMax()
+ maximized=not maximized
+ base=maximized and maxScale() or defaultScale
+ if maximized then preMaxPos=main.Position mainPos=UDim2.new(.5,0,.5,28) tween(main,.45,{Position=mainPos})
+ elseif preMaxPos then mainPos=preMaxPos tween(main,.45,{Position=mainPos}) end
+ TS:Create(scale,TweenInfo.new(.45,Enum.EasingStyle.Back,Enum.EasingDirection.Out),{Scale=base}):Play()
+end
+maxBtn.Activated:Connect(toggleMax)
+local opening=false
+local obDrag,obMoved,obStart,obPos,obInput=false,false
+local obChanged,obEnded
+openBtn.InputBegan:Connect(function(input)
+ if input.UserInputType~=Enum.UserInputType.MouseButton1 and input.UserInputType~=Enum.UserInputType.Touch then return end
+ obDrag=true obMoved=false obStart=input.Position obInput=input local vp0=workspace.CurrentCamera.ViewportSize obPos=Vector2.new(vp0.X*openBtn.Position.X.Scale+openBtn.Position.X.Offset,vp0.Y*openBtn.Position.Y.Scale+openBtn.Position.Y.Offset)
+end)
+obChanged=UIS.InputChanged:Connect(function(input)
+ if not obDrag or input~=obInput then return end
+ if input.UserInputType~=Enum.UserInputType.MouseMovement and input.UserInputType~=Enum.UserInputType.Touch then return end
+ local d=input.Position-obStart
+ if d.Magnitude>7 then obMoved=true end
+ if not obMoved then return end
+ local vp=workspace.CurrentCamera.ViewportSize
+ local x=math.clamp(obPos.X+d.X,4,vp.X-62) local y=math.clamp(obPos.Y+d.Y,4,vp.Y-62)
+ openBtn.Position=UDim2.fromOffset(x,y)
+end)
+obEnded=UIS.InputEnded:Connect(function(input)
+ if input==obInput then
+  obInput=nil if obDrag then task.delay(.05,function() obDrag=false end) end
+ end
+end)
+gui.Destroying:Connect(function() if obChanged then obChanged:Disconnect() end if obEnded then obEnded:Disconnect() end end)
+openBtn.Activated:Connect(function()
+ if obMoved then obMoved=false return end
+ if opening then return end opening=true
+ TS:Create(openScale,TweenInfo.new(.12,Enum.EasingStyle.Quint,Enum.EasingDirection.Out),{Scale=.82}):Play()
+ task.delay(.12,function()
+  TS:Create(openScale,TweenInfo.new(.2,Enum.EasingStyle.Back,Enum.EasingDirection.Out),{Scale=1.12}):Play()
+  TS:Create(openBtn,TweenInfo.new(.2,Enum.EasingStyle.Quint,Enum.EasingDirection.Out),{ImageTransparency=1,BackgroundTransparency=1}):Play()
+  TS:Create(obStroke,TweenInfo.new(.2,Enum.EasingStyle.Quint,Enum.EasingDirection.Out),{Transparency=1}):Play()
+ end)
+ task.delay(.3,function() openBtn.Visible=false opening=false show(true) end)
+end)
+
+local popupOpen=false
+local function popup(opts)
+	if popupOpen then return end
+	popupOpen=true
+	local dim=make("TextButton",{Text="",AutoButtonColor=false,Size=UDim2.fromScale(1,1),BackgroundColor3=hex("#050507"),BackgroundTransparency=1,BorderSizePixel=0,Active=true,ZIndex=50},main)
+	round(dim,14)
+	tween(dim,.25,{BackgroundTransparency=.45})
+	local glow=make("Frame",{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.56),Size=UDim2.fromOffset(316,212),BackgroundColor3=hex("#E5484D"),BackgroundTransparency=.92,BorderSizePixel=0,ZIndex=50},dim) round(glow,24)
+	local card=make("Frame",{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.56),Size=UDim2.fromOffset(300,196),BackgroundColor3=hex("#141418"),BackgroundTransparency=.04,BorderSizePixel=0,ZIndex=51},dim)
+	round(card,14)
+	tween(glow,.32,{Position=UDim2.fromScale(.5,.5)},Enum.EasingStyle.Quint,Enum.EasingDirection.Out)
+	local cs=stroke(card,hex("#3A3A44"),1) cs.Transparency=.35
+	local grad2=make("UIGradient",{Color=ColorSequence.new({ColorSequenceKeypoint.new(0,hex("#2A2A32")),ColorSequenceKeypoint.new(1,hex("#101014"))}),Rotation=90},card)
+	local sc=make("UIScale",{Scale=.88},card)
+	tween(card,.32,{Position=UDim2.fromScale(.5,.5)},Enum.EasingStyle.Quint,Enum.EasingDirection.Out)
+	tween(sc,.32,{Scale=1},Enum.EasingStyle.Back,Enum.EasingDirection.Out)
+	local ring=box(card,126,18,48,48,hex("#2A1216"),24) ring.ZIndex=52
+	local ringStroke=stroke(ring,hex("#E5484D"),1) ringStroke.Transparency=.45
+	local picon=lucideIcon(card,"power",138,30,24,hex("#FF6B70")) picon.ZIndex=53
+	local ttl=text(card,opts.title or "",UDim2.fromOffset(24,76),UDim2.fromOffset(252,24),16,LIGHT) ttl.ZIndex=53 ttl.TextXAlignment=Enum.TextXAlignment.Center
+	local body=text(card,opts.content or "",UDim2.fromOffset(32,100),UDim2.fromOffset(236,32),12,DIM) body.ZIndex=53
+	body.TextWrapped=true body.TextYAlignment=Enum.TextYAlignment.Top body.TextXAlignment=Enum.TextXAlignment.Center body.Font=Enum.Font.GothamMedium
+	task.spawn(function() while dim.Parent do tween(ring,.7,{BackgroundTransparency=.35}) task.wait(.75) if not dim.Parent then break end tween(ring,.7,{BackgroundTransparency=0}) task.wait(.75) end end)
+	local function closePopup()
+		popupOpen=false
+		tween(dim,.2,{BackgroundTransparency=1})
+		tween(card,.24,{Position=UDim2.fromScale(.5,.56)},Enum.EasingStyle.Quint,Enum.EasingDirection.In)
+		tween(glow,.24,{Position=UDim2.fromScale(.5,.56)},Enum.EasingStyle.Quint,Enum.EasingDirection.In)
+		tween(sc,.24,{Scale=.9},Enum.EasingStyle.Quint,Enum.EasingDirection.In)
+		task.delay(.26,function() dim:Destroy() end)
+	end
+	local options=opts.options or {{text="OK"}}
+	local bw=math.floor((300-40-(#options-1)*10)/#options)
+	for i,opt in ipairs(options) do
+		local danger=opt.style=="danger"
+		local b=make("TextButton",{Text=opt.text or "OK",Position=UDim2.fromOffset(20+(i-1)*(bw+10),196-54),Size=UDim2.fromOffset(bw,38),BackgroundColor3=danger and hex("#E5484D") or hex("#23232B"),BackgroundTransparency=danger and 0 or .15,TextColor3=LIGHT,Font=BOLD,TextSize=13,AutoButtonColor=false,BorderSizePixel=0,ZIndex=53,Active=true},card)
+		round(b,12) if not danger then local bs=stroke(b,hex("#34343E"),1) bs.Transparency=.4 end
+		local bsc=make("UIScale",{Scale=1},b)
+		b.MouseEnter:Connect(function() tween(b,.15,{BackgroundColor3=danger and hex("#E5484D") or hex("#282830")}) end)
+		b.MouseLeave:Connect(function() tween(b,.2,{BackgroundColor3=danger and hex("#E5484D") or hex("#23232B")}) tween(bsc,.15,{Scale=1}) end)
+		b.MouseButton1Down:Connect(function() tween(bsc,.1,{Scale=.96}) end)
+		b.MouseButton1Up:Connect(function() tween(bsc,.15,{Scale=1}) end)
+		b.Activated:Connect(function()
+			closePopup()
+			if opt.callback then opt.callback() end
+		end)
+	end
+end
+
+closeBtn.Activated:Connect(function()
+	popup({
+		title="Close Xyro?",
+		content="The script will close completely. You will need to execute it again to reopen.",
+		options={
+			{text="Cancel"},
+			{text="Close",style="danger",callback=function()
+				local tw=show(false) if tw then tw.Completed:Wait() end gui:Destroy()
+			end},
+		},
+	})
+end)
+
+local snapEdge,lockPos=false,false
+local dragging=false local dragInput
+local dragStart,startCenter
+local lastTopTap,lastTopPos
+top.InputBegan:Connect(function(input)
+ if input.UserInputType~=Enum.UserInputType.MouseButton1 and input.UserInputType~=Enum.UserInputType.Touch then return end
+ if lockPos then return end
+ if input.Position.X>main.AbsolutePosition.X+main.AbsoluteSize.X-115*scale.Scale then return end
+ local now=os.clock()
+ if lastTopTap and now-lastTopTap<.35 and (input.Position-lastTopPos).Magnitude<50 then
+  lastTopTap=nil dragging=false dragInput=nil toggleMax() return
+ end
+ lastTopTap=now lastTopPos=input.Position
+ dragging=true dragInput=input dragStart=input.Position
+ startCenter=main.Position
+end)
+local c1=UIS.InputChanged:Connect(function(input)
+ if not dragging or input~=dragInput then return end
+ if input.UserInputType~=Enum.UserInputType.MouseMovement and input.UserInputType~=Enum.UserInputType.Touch then return end
+ local camera=workspace.CurrentCamera local viewport=camera and camera.ViewportSize
+ if not viewport then return end
+ local delta=input.Position-dragStart
+ local x=startCenter.X.Offset+delta.X
+ local y=startCenter.Y.Offset+delta.Y
+ x=math.clamp(x,-viewport.X/2+70,viewport.X/2-70)
+ y=math.clamp(y,-viewport.Y/2+main.AbsoluteSize.Y/2+46,viewport.Y/2-70)
+ if snapEdge then local th=18 local hw,hh=main.AbsoluteSize.X/2,main.AbsoluteSize.Y/2 if math.abs(x-(-viewport.X/2+hw))<th then x=-viewport.X/2+hw elseif math.abs(x-(viewport.X/2-hw))<th then x=viewport.X/2-hw end if math.abs(y-(-viewport.Y/2+hh+46))<th then y=-viewport.Y/2+hh+46 elseif math.abs(y-(viewport.Y/2-hh))<th then y=viewport.Y/2-hh end end
+ main.Position=UDim2.new(0.5,x,0.5,y)
+ mainPos=main.Position
+end)
+local c2=UIS.InputEnded:Connect(function(input)
+ if input==dragInput then dragging=false dragInput=nil end
+end)
+local c3=UIS.WindowFocusReleased:Connect(function() dragging=false end)
+gui.Destroying:Connect(function()
+ c1:Disconnect() c2:Disconnect() c3:Disconnect()
+ if camConn then camConn:Disconnect() camConn=nil end
+ if cameraChangedConn then cameraChangedConn:Disconnect() cameraChangedConn=nil end
+ table.clear(activeTweens)
+end)
+
+local features={
+ {"Media","Community › Media"},{"Chat","Community › Chat"},{"Chat bot","Community › Chat bot"},
+ {"Home","Core › Home"},
+ {"Settings","App › Settings"},{"Credits","App › Credits"},
+}
+local panel=make("Frame",{AnchorPoint=Vector2.new(1,0),Position=UDim2.fromOffset(-14,0),Size=UDim2.fromOffset(168,262),BackgroundColor3=hex("#0B0B0D"),BorderSizePixel=0,ClipsDescendants=true,Visible=false,ZIndex=30},main)
+round(panel,14) stroke(panel)
+gradient(panel,130,{ColorSequenceKeypoint.new(0,hex("#141418")),ColorSequenceKeypoint.new(.5,hex("#060607")),ColorSequenceKeypoint.new(1,hex("#111116"))})
+local vSep=box(panel,166,12,1,238,BORDER) vSep.ZIndex=3 vSep.BackgroundTransparency=1
+local panelList=make("ScrollingFrame",{Position=UDim2.fromOffset(10,12),Size=UDim2.fromOffset(148,238),BackgroundTransparency=1,BorderSizePixel=0,ScrollBarThickness=0,CanvasSize=UDim2.new(),ZIndex=31},panel)
+local panelScale=make("UIScale",{Scale=1},panel)
+local panelOpen=false
+local panelTween
+local panelToken=0
+local function setPanel(open)
+ if open==panelOpen then return end
+ panelOpen=open panelToken+=1 local token=panelToken
+ if panelTween then panelTween:Cancel() panelTween=nil end
+ if open then
+  panel.Visible=true
+  local flip=main.AbsolutePosition.X<(168+28)*scale.Scale
+  local endX=flip and main.AbsoluteSize.X/scale.Scale+14 or -14
+  panel.AnchorPoint=flip and Vector2.new(0,0) or Vector2.new(1,0)
+  panel.Position=UDim2.fromOffset(endX+(flip and -26 or 26),0)
+  panel.BackgroundTransparency=1
+  panelScale.Scale=.94
+  panelTween=TS:Create(panel,TweenInfo.new(.32,Enum.EasingStyle.Quint,Enum.EasingDirection.Out),{Position=UDim2.fromOffset(endX,0),BackgroundTransparency=0})
+  panelTween:Play()
+  TS:Create(panelScale,TweenInfo.new(.32,Enum.EasingStyle.Quint,Enum.EasingDirection.Out),{Scale=1}):Play()
+  tween(vSep,.25,{BackgroundTransparency=.3})
+ else
+  vSep.BackgroundTransparency=1
+  panelTween=TS:Create(panel,TweenInfo.new(.22,Enum.EasingStyle.Quart,Enum.EasingDirection.In),{Position=UDim2.fromOffset(panel.Position.X.Offset+(panel.AnchorPoint.X==0 and -26 or 26),0),BackgroundTransparency=1})
+  TS:Create(panelScale,TweenInfo.new(.22,Enum.EasingStyle.Quart,Enum.EasingDirection.In),{Scale=.94}):Play()
+  panelTween:Play()
+  panelTween.Completed:Connect(function(state)
+   if state==Enum.PlaybackState.Completed and panelToken==token and not panelOpen then panel.Visible=false end
+  end)
+ end
+end
+local panelRows={}
+local function renderResults()
+ if #panelRows==0 then
+  for _,f in ipairs(features) do
+   local row=make("TextButton",{Text="",Size=UDim2.fromOffset(148,46),BackgroundColor3=CARD2,BackgroundTransparency=.55,AutoButtonColor=false,BorderSizePixel=0,ZIndex=32},panelList)
+   round(row,8)
+   local t1=text(row,f[1],UDim2.fromOffset(12,5),UDim2.fromOffset(145,18),13) t1.ZIndex=33
+   local t2=text(row,f[2],UDim2.fromOffset(12,25),UDim2.fromOffset(145,14),11,DIM) t2.ZIndex=33
+   row.MouseEnter:Connect(function() tween(row,.2,{BackgroundTransparency=0}) end)
+   row.MouseLeave:Connect(function() tween(row,.25,{BackgroundTransparency=.55}) end)
+   row.Activated:Connect(function() openPage(f[1]) setPanel(false) end)
+   panelRows[#panelRows+1]={row=row,f=f}
+  end
+ end
+ local q=string.lower(searchBox.Text) local y=0 local n=0
+ for _,r in ipairs(panelRows) do
+  local hit=q=="" or string.find(string.lower(r.f[1]),q,1,true) or string.find(string.lower(r.f[2]),q,1,true)
+  r.row.Visible=hit
+  if hit then r.row.Position=UDim2.fromOffset(0,y) y+=50 n+=1 end
+ end
+ local e=panelList:FindFirstChild("NoRes")
+ if n==0 and not e then e=text(panelList,"No results",UDim2.fromOffset(12,8),UDim2.fromOffset(170,18),12,DIM) e.Name="NoRes" e.ZIndex=33 end
+ if e then e.Visible=(n==0) end
+ panelList.CanvasSize=UDim2.fromOffset(0,y)
+end
+renderResults()
+minBtn.Activated:Connect(function() setPanel(false) searchBox:ReleaseFocus() end)
+closeBtn.Activated:Connect(function() setPanel(false) end)
+searchBox.Focused:Connect(function() if not panelOpen then setPanel(true) renderResults() end end)
+local renderToken=0
+searchBox:GetPropertyChangedSignal("Text"):Connect(function() if not panelOpen then return end renderToken+=1 local tk=renderToken task.delay(.06,function() if tk==renderToken and panelOpen then renderResults() end end) end)
+searchBox.FocusLost:Connect(function(enter) if enter and searchBox.Text=="" then setPanel(false) end end)
+local searchConn=UIS.InputBegan:Connect(function(input)
+ if not panelOpen then return end
+ if input.UserInputType~=Enum.UserInputType.MouseButton1 and input.UserInputType~=Enum.UserInputType.Touch then return end
+ local p=input.Position
+ local function inside(o) local a,sz=o.AbsolutePosition,o.AbsoluteSize return p.X>=a.X and p.X<=a.X+sz.X and p.Y>=a.Y and p.Y<=a.Y+sz.Y end
+ if not inside(panel) and not inside(searchBg) then setPanel(false) searchBox:ReleaseFocus() end
+end)
+gui.Destroying:Connect(function() searchConn:Disconnect() end)
+
+local function createToggle(parent,x,y,w,h,title,iconName,default,callback)
+	local state=default or false
+	local card=make("Frame",{Position=UDim2.fromOffset(x,y),Size=UDim2.fromOffset(w,h),BackgroundColor3=CARD2,BackgroundTransparency=.45,BorderSizePixel=0,ZIndex=11},parent)
+	round(card,12)
+	local ic=nil
+	if iconName then ic=lucideIcon(card,iconName,14,math.floor(h/2)-8,16,GREEN) ic.ZIndex=13 end
+	local lbl=text(card,title,UDim2.fromOffset(iconName and 38 or 14,0),UDim2.fromOffset(w-110,h),12,LIGHT) lbl.ZIndex=13
+	local pill=make("TextButton",{Text="",Position=UDim2.fromOffset(w-62,math.floor(h/2)-13),Size=UDim2.fromOffset(48,26),BackgroundColor3=hex("#2E2E33"),AutoButtonColor=false,BorderSizePixel=0,ZIndex=13,Active=true},card)
+	round(pill,12) stroke(pill)
+	local knob=box(pill,3,3,20,20,hex("#8A8A93"),10) knob.ZIndex=14
+	local function render(anim)
+		local t=anim and .22 or 0
+		tween(pill,t,{BackgroundColor3=state and GREEN or hex("#2E2E33")})
+		tween(knob,t,{Position=UDim2.fromOffset(state and 25 or 3,3),BackgroundColor3=state and hex("#FFFFFF") or hex("#8A8A93")})
+	end
+	local obj
+	pill.Activated:Connect(function()
+		state=not state if obj then obj.value=state end
+		render(true)
+		if callback then callback(state) end
+	end)
+	render(false)
+	obj={
+		Frame=card,value=state,
+		Get=function() return state end,
+		Set=function(self,v) if v==nil then v=self end state=v obj.value=v render(true) end,
+	}
+	return obj
+end
+
+do
+ local pg=pages.Settings
+ if pg then
+  local W=660-150-42-28
+  createToggle(pg,14,14,W,52,"Snap to Edge","magnet",false,function(v) snapEdge=v end)
+  createToggle(pg,14,76,W,52,"Lock Position","lock",false,function(v) lockPos=v if v then dragging=false end end)
+ end
+end
+
+local homeScroll=make("ScrollingFrame",{Size=UDim2.fromScale(1,1),BackgroundTransparency=1,BorderSizePixel=0,ScrollBarThickness=3,ScrollBarImageColor3=GREEN,CanvasSize=UDim2.fromOffset(0,0),ZIndex=11},pages.Home)
+for _,ch in ipairs(pages.Home:GetChildren()) do
+	if ch~=homeScroll and not ch:IsA("UICorner") and not ch:IsA("UIStroke") and not ch:IsA("UIGradient") then ch.Parent=homeScroll end
+end
+
+local tab={}
+local nextY=14
+local function bump(h)
+	nextY+=h+10
+	homeScroll.CanvasSize=UDim2.fromOffset(0,nextY+4)
+end
+function tab:CreateToggle(opts)
+	local o=createToggle(homeScroll,14,nextY,445,44,opts.name or "Toggle",opts.icon or "power",opts.value or false,opts.callback)
+	o.flag=opts.flag
+	bump(44)
+	return o
+end
+local function fmtNum(n)
+	local sign=n<0 and "-" or ""
+	local str=tostring(math.floor(math.abs(n))) local out=""
+	while #str>3 do out=","..str:sub(-3)..out str=str:sub(1,-4) end
+	return sign..str..out
+end
+function tab:CreateStat(opts)
+	local card=make("Frame",{Position=UDim2.fromOffset(14,nextY),Size=UDim2.fromOffset(445,64),BackgroundColor3=CARD2,BackgroundTransparency=.45,BorderSizePixel=0,ZIndex=11},homeScroll)
+	round(card,12)
+	local nm=text(card,string.upper(opts.name or "Stat"),UDim2.fromOffset(16,10),UDim2.fromOffset(300,16),11,GRAY) nm.ZIndex=13
+	local val=text(card,"",UDim2.fromOffset(16,28),UDim2.fromOffset(400,28),22,LIGHT) val.ZIndex=13
+	local obj={Frame=card,value=opts.value or 0}
+	local shown=obj.value
+	local function render() val.Text=(opts.prefix or "")..fmtNum(shown)..(opts.suffix or "") end
+	render()
+	local token=0
+	function obj:Set(v)
+		if type(self)=="number" then v=self end
+		obj.value=v token+=1 local tk=token
+		local from=shown local t0=os.clock()
+		task.spawn(function()
+			while tk==token do
+				local a=math.min((os.clock()-t0)/.5,1)
+				shown=from+(v-from)*(1-(1-a)^3) render()
+				if a>=1 then break end task.wait()
+			end
+		end)
+	end
+	bump(64)
+	return obj
+end
+function tab:CreateProgress(opts)
+	local range=opts.range or {0,100}
+	local card=make("Frame",{Position=UDim2.fromOffset(14,nextY),Size=UDim2.fromOffset(445,64),BackgroundColor3=CARD2,BackgroundTransparency=.45,BorderSizePixel=0,ZIndex=11},homeScroll)
+	round(card,12)
+	local nm=text(card,opts.name or "Progress",UDim2.fromOffset(16,10),UDim2.fromOffset(300,18),13,LIGHT) nm.ZIndex=13
+	local pct=text(card,"",UDim2.fromOffset(345,10),UDim2.fromOffset(84,18),13,GREEN,Enum.TextXAlignment.Right) pct.ZIndex=13
+	local track=box(card,16,40,413,8,hex("#26262E"),4) track.ZIndex=12
+	local fill=box(track,0,0,0,8,GREEN,4) fill.ZIndex=13
+	local obj={Frame=card,value=opts.value or range[1]}
+	function obj:Set(v)
+		if type(self)=="number" then v=self end
+		v=math.clamp(v,range[1],range[2]) obj.value=v
+		local a=(v-range[1])/(range[2]-range[1])
+		pct.Text=math.floor(a*100).."%"
+		tween(fill,.45,{Size=UDim2.fromOffset(math.floor(413*a),8)})
+	end
+	obj:Set(obj.value)
+	bump(64)
+	return obj
+end
+
+local window={Popup=function(self,opts) popup(opts or self) end}
+
+do
+ local RunService=game:GetService("RunService")
+ local Stats=game:GetService("Stats")
+ local SUB=hex("#8E8E96")
+ local MW,MH,OW,OH=156,34,324,112
+ local island=make("TextButton",{Text="",AutoButtonColor=false,AnchorPoint=Vector2.new(.5,0),Position=UDim2.new(.5,0,0,10),Size=UDim2.fromOffset(MW,MH),BackgroundColor3=hex("#101012"),BackgroundTransparency=.08,BorderSizePixel=0,ClipsDescendants=true,ZIndex=40},gui)
+ round(island,17) local corner=island:FindFirstChildOfClass("UICorner")
+ local istroke=stroke(island,hex("#FFFFFF"),1) istroke.Transparency=.88
+ gradient(island,90,{ColorSequenceKeypoint.new(0,hex("#1C1C20")),ColorSequenceKeypoint.new(1,hex("#0A0A0C"))})
+ local isc=make("UIScale",{},island)
+ local mini=make("Frame",{Size=UDim2.fromScale(1,1),BackgroundTransparency=1},island)
+ local bars={}
+ for i=1,4 do bars[i]=box(mini,11+(i-1)*5,13,3,8,GREEN,2) bars[i].AnchorPoint=Vector2.new(0,.5) bars[i].Position=UDim2.fromOffset(11+(i-1)*5,17) end
+ local mFps=text(mini,"",UDim2.fromOffset(36,0),UDim2.fromOffset(58,34),12,GREEN)
+ local mClock=text(mini,"",UDim2.new(1,-60,0,0),UDim2.fromOffset(48,34),12,LIGHT,Enum.TextXAlignment.Right)
+ local full=make("Frame",{Size=UDim2.fromOffset(OW,OH),AnchorPoint=Vector2.new(.5,0),Position=UDim2.fromScale(.5,0),BackgroundTransparency=1,Visible=false},island)
+ local ring=box(full,12,11,36,36,GREEN,18) gradient(ring,45,{ColorSequenceKeypoint.new(0,hex("#7CFFB2")),ColorSequenceKeypoint.new(1,hex("#0E9F5A"))})
+ local av=make("ImageLabel",{Position=UDim2.fromOffset(14,13),Size=UDim2.fromOffset(32,32),BackgroundColor3=hex("#161618"),BorderSizePixel=0,Image="rbxthumb://type=AvatarHeadShot&id="..player.UserId.."&w=100&h=100"},full) round(av,16)
+  local avPre=make("ImageLabel",{Size=UDim2.fromOffset(1,1),BackgroundTransparency=1,ImageTransparency=1,Image=av.Image},mini)
+  task.spawn(function() pcall(function() game:GetService("ContentProvider"):PreloadAsync({av.Image}) end) end)
+ box(full,40,38,9,9,GREEN,5)
+ local nm=text(full,player.DisplayName,UDim2.fromOffset(56,12),UDim2.fromOffset(120,17),13) nm.TextTruncate=Enum.TextTruncate.AtEnd
+ local un=text(full,"@"..player.Name,UDim2.fromOffset(56,31),UDim2.fromOffset(150,14),10,SUB)
+ un.TextTruncate=Enum.TextTruncate.AtEnd
+ local clock=text(full,"",UDim2.fromOffset(224,11),UDim2.fromOffset(88,20),17,LIGHT,Enum.TextXAlignment.Right)
+ local date=text(full,"",UDim2.fromOffset(224,32),UDim2.fromOffset(88,14),10,SUB,Enum.TextXAlignment.Right)
+ fadeLine(full,14,56,OW-28,1)
+ local vals={}
+ local defs={{"FPS",GREEN},{"PING",hex("#4DA3FF")},{"PLAYER",hex("#B07DFF")},{"MAIN",hex("#FFB84D")}}
+ for i,d in ipairs(defs) do
+  local x=14+(i-1)*76
+  if i>1 then fadeLine(full,x-8,68,1,32,true) end
+  vals[i]=text(full,"-",UDim2.fromOffset(x,64),UDim2.fromOffset(66,20),16,d[2])
+  text(full,d[1],UDim2.fromOffset(x,86),UDim2.fromOffset(66,12),8,SUB)
+ end
+
+ local open=false local place
+ for _,d in ipairs(island:GetDescendants()) do if d:IsA("GuiObject") then d.ZIndex=41 end end
+ open=false
+ place=function(x,y)
+  local vp=workspace.CurrentCamera.ViewportSize
+  local half=(open and OW or MW)*isc.Scale/2
+  local h=(open and OH or MH)*isc.Scale
+  x=math.clamp(x,-vp.X/2+half,math.max(vp.X/2-half,-vp.X/2+half))
+  y=math.clamp(y,10,math.max(vp.Y-h,10))
+  island.Position=UDim2.new(.5,x,0,y)
+ end
+ local drag,moved,start,startPos,dragIn=false,false
+ local c1=island.InputBegan:Connect(function(i)
+  if i.UserInputType==Enum.UserInputType.MouseButton1 or i.UserInputType==Enum.UserInputType.Touch then
+   drag,moved,start,startPos,dragIn=true,false,i.Position,island.Position,i
+  end
+ end)
+ local c2=UIS.InputChanged:Connect(function(i)
+  if not drag or i~=dragIn or (i.UserInputType~=Enum.UserInputType.MouseMovement and i.UserInputType~=Enum.UserInputType.Touch) then return end
+  local d=i.Position-start
+  if d.Magnitude>7 then moved=true end
+  if moved then place(startPos.X.Offset+d.X,startPos.Y.Offset+d.Y) end
+ end)
+ local c3=UIS.InputEnded:Connect(function(i)
+  if i==dragIn then drag=false dragIn=nil end
+ end)
+ island.Activated:Connect(function()
+  if moved then return end
+  open=not open
+  isc.Scale=open and math.min(1,(workspace.CurrentCamera.ViewportSize.X-16)/OW) or 1
+  mini.Visible=not open full.Visible=open
+  tween(island,.35,{Size=open and UDim2.fromOffset(OW,OH) or UDim2.fromOffset(MW,MH)})
+  tween(corner,.35,{CornerRadius=UDim.new(0,open and 26 or 17)})
+  place(island.Position.X.Offset,island.Position.Y.Offset)
+ end)
+ local cVp
+ local function hookVp()
+  if cVp then cVp:Disconnect() end
+  local cam=workspace.CurrentCamera if not cam then return end
+  cVp=cam:GetPropertyChangedSignal('ViewportSize'):Connect(function() if open then isc.Scale=math.min(1,(cam.ViewportSize.X-16)/OW) end place(island.Position.X.Offset,island.Position.Y.Offset) end)
+ end
+ hookVp()
+ local cCam=workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(hookVp)
+  local days={"Min","Sen","Sel","Rab","Kam","Jum","Sab"}
+ local months={"Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"}
+ local frames,last=0,os.clock()
+ local function update(fps)
+  local t=os.date("*t")
+  local jam=string.format("%02d:%02d",t.hour,t.min)
+  local ok,ping=pcall(function() return Stats.Network.ServerStatsItem["Data Ping"]:GetValue() end)
+  local s=math.floor(time())
+  mFps.Text=fps.." FPS" for i,bar in ipairs(bars) do tween(bar,.4,{Size=UDim2.fromOffset(3,math.clamp(fps/12,3,14)*(0.5+((i*37)%10)/14))}) end mClock.Text=jam clock.Text=jam
+  date.Text=string.format("%s, %d %s",days[t.wday],t.day,months[t.month])
+  vals[1].Text=tostring(fps)
+  vals[2].Text=ok and math.floor(ping+.5).." ms" or "?"
+  vals[3].Text=#Players:GetPlayers().."/"..Players.MaxPlayers
+  vals[4].Text=string.format("%02d:%02d:%02d",s//3600,s//60%60,s%60)
+ end
+ local c4=RunService.RenderStepped:Connect(function()
+  frames+=1
+  local now=os.clock()
+  if now-last>=.5 then
+   update(math.floor(frames/(now-last)+.5))
+   frames,last=0,now
+  end
+ end)
+ gui.Destroying:Connect(function() c1:Disconnect() c2:Disconnect() c3:Disconnect() c4:Disconnect() cCam:Disconnect() if cVp then cVp:Disconnect() end end)
+end
+
+-- KEY SYSTEM
+do
+ local dim=make("Frame",{Size=UDim2.fromScale(1,1),BackgroundColor3=hex("#050506"),BorderSizePixel=0,Active=true,ZIndex=60},main)
+ round(dim,14)
+ local bg=make("ImageLabel",{
+    AnchorPoint=Vector2.new(.5,.5),
+    Position=UDim2.new(1,-165,0,216),
+    Size=UDim2.fromOffset(230,230),
+    BackgroundTransparency=1,
+    Image=LOGO,
+    ScaleType=Enum.ScaleType.Fit,
+    ResampleMode=Enum.ResamplerMode.Default,
+    ImageTransparency=0,
+    ZIndex=61
+},dim)
+round(bg,28)
+ round(bg,14)
+ local fade=make("Frame",{AnchorPoint=Vector2.new(1,0),Position=UDim2.new(1,0,0,41),Size=UDim2.fromOffset(330,351),BackgroundColor3=hex("#050506"),BorderSizePixel=0,ZIndex=62},dim)
+ round(fade,14)
+ make("UIGradient",{Rotation=0,Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,0),NumberSequenceKeypoint.new(.45,.55),NumberSequenceKeypoint.new(1,1)})},fade)
+ -- header
+ local kLogoBg=box(dim,10,6,28,28,CARD,8) kLogoBg.ZIndex=63 grad(kLogoBg) stroke(kLogoBg,hex("#3F3F46"),1.5)
+ local kLogo=make("ImageLabel",{Size=UDim2.fromScale(1,1),BackgroundTransparency=1,Image=LOGO,ScaleType=Enum.ScaleType.Crop,ZIndex=64},kLogoBg) round(kLogo,8)
+ local kTitle=text(dim,"X Y R O",UDim2.fromOffset(46,0),UDim2.fromOffset(120,40),15) kTitle.ZIndex=63
+ local kPill=box(dim,0,8,230,24,CARD,12) kPill.AnchorPoint=Vector2.new(.5,0) kPill.Position=UDim2.new(.5,0,0,8) kPill.ZIndex=63 stroke(kPill)
+ local kPillTx=text(kPill,"Key System",UDim2.fromOffset(0,0),UDim2.fromScale(1,1),12,LIGHT,Enum.TextXAlignment.Center) kPillTx.ZIndex=64
+ fadeLine(dim,14,40,632,1,false).ZIndex=63
+ local kClose=make("TextButton",{Text="",Position=UDim2.new(1,-34,0,5),Size=UDim2.fromOffset(30,30),BackgroundColor3=CARD2,BackgroundTransparency=1,AutoButtonColor=false,BorderSizePixel=0,ZIndex=65},dim)
+ round(kClose,8) lucideIcon(kClose,"x",7,7,16,GRAY).ZIndex=66
+ kClose.MouseEnter:Connect(function() tween(kClose,.2,{BackgroundColor3=hex("#BE2D37"),BackgroundTransparency=0}) end)
+ kClose.MouseLeave:Connect(function() tween(kClose,.25,{BackgroundTransparency=1}) end)
+ kClose.Activated:Connect(function() player:Kick("XYRO closed.") end)
+ -- isi kiri
+ local welcome=text(dim,"Welcome, "..player.DisplayName,UDim2.fromOffset(24,58),UDim2.fromOffset(320,30),22) welcome.ZIndex=63
+ local sub=text(dim,"Enter your key to unlock XYRO.",UDim2.fromOffset(24,88),UDim2.fromOffset(320,20),12,GRAY) sub.ZIndex=63 sub.Font=Enum.Font.GothamMedium
+ local inputBg=box(dim,24,118,312,44,hex("#101013"),10) inputBg.ZIndex=63 local inputStroke=stroke(inputBg)
+ lucideIcon(inputBg,"key-round",14,14,16,GRAY).ZIndex=64
+ local keyBox=make("TextBox",{Position=UDim2.fromOffset(40,0),Size=UDim2.new(1,-52,1,0),BackgroundTransparency=1,Font=BOLD,TextSize=13,TextColor3=LIGHT,PlaceholderText="Paste your key...",PlaceholderColor3=DIM,Text="",ClearTextOnFocus=false,TextXAlignment=Enum.TextXAlignment.Left,ZIndex=64},inputBg)
+ keyBox.Focused:Connect(function() tween(inputStroke,.3,{Color=hex("#55555C")}) end)
+ keyBox.FocusLost:Connect(function() tween(inputStroke,.3,{Color=BORDER}) end)
+ local function keyBtn(x,w,label,icon,white)
+  local b=make("TextButton",{Text="",Position=UDim2.fromOffset(x,174),Size=UDim2.fromOffset(w,42),BackgroundColor3=white and hex("#F5F5F8") or hex("#141418"),AutoButtonColor=false,BorderSizePixel=0,ZIndex=63},dim)
+  round(b,10) if not white then stroke(b) end
+  local ic=lucideIcon(b,icon,0,13,16,white and hex("#0B0B0D") or LIGHT) ic.ZIndex=64
+  local tx=text(b,label,UDim2.fromOffset(0,0),UDim2.fromScale(1,1),13,white and hex("#0B0B0D") or LIGHT,Enum.TextXAlignment.Center) tx.ZIndex=64
+  ic.Position=UDim2.new(.5,-(tx.TextBounds.X/2)-22,0,13)
+  local bsc=make("UIScale",{Scale=1},b)
+  b.MouseButton1Down:Connect(function() tween(bsc,.1,{Scale=.96}) end)
+  b.MouseButton1Up:Connect(function() tween(bsc,.15,{Scale=1}) end)
+  b.MouseLeave:Connect(function() tween(bsc,.15,{Scale=1}) end)
+  return b,tx
+ end
+ local getBtn=keyBtn(24,150,"Get Key","link-2",false)
+ local checkBtn,checkTx=keyBtn(186,150,"Check Key","check",true)
+ local chanBtn=make("TextButton",{Text="",Position=UDim2.fromOffset(24,228),Size=UDim2.fromOffset(312,42),BackgroundColor3=hex("#141418"),AutoButtonColor=false,BorderSizePixel=0,ZIndex=63},dim)
+ round(chanBtn,10) stroke(chanBtn)
+ lucideIcon(chanBtn,"megaphone",118,13,16,LIGHT).ZIndex=64
+ local chanTx=text(chanBtn,"Saluran",UDim2.fromOffset(0,0),UDim2.fromScale(1,1),13,LIGHT,Enum.TextXAlignment.Center) chanTx.ZIndex=64
+ chanTx.Position=UDim2.fromOffset(14,0)
+ local status=text(dim,"",UDim2.fromOffset(24,278),UDim2.fromOffset(312,18),11,GREEN) status.ZIndex=63
+ getBtn.Activated:Connect(function()
+  keyBox.Text="1234"
+  status.TextColor3=GREEN status.Text="Key received. Press Check Key."
+  tween(inputStroke,.25,{Color=GREEN})
+  task.delay(.8,function() tween(inputStroke,.3,{Color=BORDER}) end)
+ end)
+ chanBtn.Activated:Connect(function()
+  pcall(function() setclipboard("https://whatsapp.com/channel/0029VbEcLr02f3ELkLSsw80s") end)
+  status.TextColor3=GREEN status.Text="Channel link copied."
+ end)
+ local function tryUnlock()
+  if keyBox.Text=="1234" then
+   checkTx.Text="Unlocked"
+   status.TextColor3=GREEN status.Text="Welcome to XYRO."
+   task.delay(.45,function()
+    tween(dim,.4,{BackgroundTransparency=1})
+    for _,d in ipairs(dim:GetDescendants()) do
+     if d:IsA("GuiObject") then
+      local props={}
+      if d:IsA("TextLabel") or d:IsA("TextBox") or d:IsA("TextButton") then props.TextTransparency=1 end
+      if d:IsA("ImageLabel") or d:IsA("ImageButton") then props.ImageTransparency=1 end
+      props.BackgroundTransparency=1
+      tween(d,.4,props)
+     elseif d:IsA("UIStroke") then tween(d,.4,{Transparency=1}) end
+    end
+    task.delay(.45,function() dim:Destroy() end)
+   end)
+  else
+   status.TextColor3=hex("#FF6B70") status.Text="Wrong key. Press Get Key."
+   tween(inputStroke,.2,{Color=hex("#E5484D")})
+   local orig=inputBg.Position
+   for i=1,3 do
+    tween(inputBg,.05,{Position=orig+UDim2.fromOffset(6,0)}) task.wait(.05)
+    tween(inputBg,.05,{Position=orig-UDim2.fromOffset(6,0)}) task.wait(.05)
+   end
+   tween(inputBg,.05,{Position=orig})
+   task.delay(.8,function() tween(inputStroke,.3,{Color=BORDER}) end)
+  end
+ end
+ checkBtn.Activated:Connect(tryUnlock)
+ keyBox.FocusLost:Connect(function(enter) if enter then tryUnlock() end end)
+ -- user bawah kiri
+ local kAv=make("ImageLabel",{Position=UDim2.fromOffset(24,332),Size=UDim2.fromOffset(36,36),BackgroundColor3=CARD,Image="rbxthumb://type=AvatarHeadShot&id="..player.UserId.."&w=150&h=150",ZIndex=63},dim)
+ round(kAv,18) stroke(kAv)
+ local kDot=box(dim,50,358,10,10,GREEN,5) kDot.ZIndex=64 stroke(kDot,hex("#050506"),2)
+ local kName=text(dim,player.DisplayName,UDim2.fromOffset(70,334),UDim2.fromOffset(140,16),13) kName.ZIndex=63 kName.TextTruncate=Enum.TextTruncate.AtEnd
+ local kUser=text(dim,"@"..player.Name,UDim2.fromOffset(70,352),UDim2.fromOffset(140,14),11,DIM) kUser.ZIndex=63 kUser.TextTruncate=Enum.TextTruncate.AtEnd
+end
+
+local toast=make("Frame",{AnchorPoint=Vector2.new(.5,0),Position=UDim2.new(.5,0,0,-60),Size=UDim2.fromOffset(240,42),BackgroundColor3=hex("#101013"),BorderSizePixel=0,ZIndex=100},gui)
+round(toast,12) stroke(toast,GREEN,1)
+local tIcon=lucideIcon(toast,"check",14,12,18,GREEN) tIcon.ZIndex=101
+local tText=text(toast,"Executed successfully",UDim2.fromOffset(40,0),UDim2.fromOffset(190,42),13) tText.ZIndex=101
+tween(toast,.45,{Position=UDim2.new(.5,0,0,54)},Enum.EasingStyle.Back)
+show(true)
+task.delay(1.1,function()
+	tween(toast,.35,{Position=UDim2.new(.5,0,0,-60)},Enum.EasingStyle.Quint,Enum.EasingDirection.In)
+	task.delay(.4,function() toast:Destroy() end)
+end)
+return tab
