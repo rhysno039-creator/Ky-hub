@@ -72,7 +72,7 @@ scale:GetPropertyChangedSignal("Scale"):Connect(syncShadow)
 syncShadow()
 local maximized=false
 local mainPos
-local defaultSize=90
+local defaultSize=75
 local userScale=defaultSize/100
 local function baseScale() local cam=workspace.CurrentCamera local v=cam and cam.ViewportSize or Vector2.new(1280,720) return math.min(1,(v.X-190)/660,(v.Y-56)/500)*userScale end
 local function maxScale() local cam=workspace.CurrentCamera local v=cam and cam.ViewportSize or Vector2.new(1280,720) return math.min(1.8,(v.X-16)/660,(v.Y-72)/392) end
@@ -88,6 +88,7 @@ local function hookCamera()
  end)
 end
 hookCamera()
+scale.Scale=base
 local cameraChangedConn=workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(hookCamera)
 
 local headerBg=box(main,1,1,658,40,hex("#0E0E10"),15) gradient(headerBg,0,{ColorSequenceKeypoint.new(0,hex("#1A1A1F")),ColorSequenceKeypoint.new(.5,hex("#0A0A0C")),ColorSequenceKeypoint.new(1,hex("#17171C"))})
@@ -1854,4 +1855,47 @@ function window.setNotifSide(v)
 end
 
 -- TAG: label kecil di header
+-- BORDER MUTER + RESIZE
+do
+ local g=mainStroke:FindFirstChildOfClass("UIGradient")
+ g.Color=ColorSequence.new({ColorSequenceKeypoint.new(0,GREEN),ColorSequenceKeypoint.new(.5,BORDER),ColorSequenceKeypoint.new(1,GREEN)})
+ mainStroke.Color=Color3.new(1,1,1) mainStroke.Thickness=1.5
+ TS:Create(g,TweenInfo.new(4,Enum.EasingStyle.Linear,Enum.EasingDirection.InOut,-1),{Rotation=450}):Play()
+
+ for _,o in ipairs(main:GetChildren()) do
+  if o:IsA("GuiObject") then
+   local p,s=o.Position,o.Size
+   if p.Y.Scale==0 and p.Y.Offset>=300 then o.Position=UDim2.new(p.X.Scale,p.X.Offset,1,p.Y.Offset-392) end
+   if s.X.Scale==0 and s.X.Offset>=600 then o.Size=UDim2.new(1,s.X.Offset-660,s.Y.Scale,s.Y.Offset) s=o.Size end
+   if s.Y.Scale==0 and s.Y.Offset>=300 then o.Size=UDim2.new(s.X.Scale,s.X.Offset,1,s.Y.Offset-392) end
+  end
+ end
+ sideScroll.Size=UDim2.new(0,SIDE,1,-136)
+ main:GetPropertyChangedSignal("Size"):Connect(function() shadow.Size=main.Size+UDim2.fromOffset(48,48) end)
+
+ local clip=make("Frame",{Position=UDim2.new(1,-12,1,-12),Size=UDim2.fromOffset(22,22),BackgroundTransparency=1,ClipsDescendants=true,ZIndex=70},main)
+ local arc=make("Frame",{Position=UDim2.fromOffset(-18,-18),Size=UDim2.fromOffset(36,36),BackgroundTransparency=1},clip)
+ round(arc,18) local line=stroke(arc,Color3.new(1,1,1),3) line.Transparency=.4
+ local hit=make("TextButton",{Text="",Position=UDim2.new(1,-20,1,-20),Size=UDim2.fromOffset(40,40),BackgroundTransparency=1,ZIndex=71},main)
+
+ local function locked()
+  for _,o in ipairs(main:GetChildren()) do if o:IsA("Frame") and o.ZIndex==60 then return true end end
+  return false
+ end
+ local active,start,size,pos
+ hit.InputBegan:Connect(function(i)
+  if not active and not locked() and isPress(i) then active,start,size,pos=i,i.Position,main.Size,main.Position line.Transparency=0 end
+ end)
+ connect(UIS.InputChanged,function(i)
+  if not active then return end
+  if i~=active and not (active.UserInputType==Enum.UserInputType.MouseButton1 and i.UserInputType==Enum.UserInputType.MouseMovement) then return end
+  local s,d=scale.Scale,i.Position-start
+  local w=math.clamp(size.X.Offset+d.X/s,500,900)
+  local h=math.clamp(size.Y.Offset+d.Y/s,300,560)
+  main.Size=UDim2.fromOffset(w,h)
+  main.Position=pos+UDim2.fromOffset((w-size.X.Offset)*s/2,(h-size.Y.Offset)*s/2)
+  mainPos=main.Position
+ end)
+ connect(UIS.InputEnded,function(i) if i==active then active=nil line.Transparency=.4 end end)
+end
 return window
