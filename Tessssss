@@ -1,0 +1,1861 @@
+local Players=game:GetService("Players")
+local UIS=game:GetService("UserInputService")
+local TS=game:GetService("TweenService")
+local player=Players.LocalPlayer
+local parent=(gethui and gethui()) or player:WaitForChild("PlayerGui")
+for _,n in ipairs({"VyrexWindow","XyroWindow"}) do local old=parent:FindFirstChild(n) if old then old:Destroy() end end
+local env=(getgenv and getgenv()) or {}
+local IconsV2=env.VyrexIcons
+if not IconsV2 then pcall(function() IconsV2=loadstring(game:HttpGetAsync("https://raw.githubusercontent.com/Footagesus/Icons/main/Main-v2.lua"))() if IconsV2.SetIconsType then IconsV2.SetIconsType("lucide") end env.VyrexIcons=IconsV2 end) end
+local function lucideIcon(p,name,x,y,size,color)
+ local img=Instance.new("ImageLabel") img.Position=UDim2.fromOffset(x,y) img.Size=UDim2.fromOffset(size,size)
+ img.BackgroundTransparency=1 img.ImageColor3=color img.ZIndex=6
+ pcall(function() local ic=IconsV2 and IconsV2.GetIcon and IconsV2.GetIcon(name) if type(ic)=="string" then img.Image=ic end end) img.Parent=p return img
+end
+local LOGO="rbxthumb://type=Asset&id=113827603342433&w=420&h=420"
+local function hex(h) return Color3.fromHex(h) end
+local BORDER,CARD,CARD2,LIGHT,GRAY,DIM,GREEN=hex("#2A2A2E"),hex("#161618"),hex("#1E1E20"),hex("#F5F5F8"),hex("#9E9EA6"),hex("#696971"),hex("#2DFF8C")
+local BOLD=Enum.Font.MontserratBold
+local SIDE=150
+local function make(c,p,to) local o=Instance.new(c) for k,v in pairs(p) do o[k]=v end o.Parent=to return o end
+local function round(o,r) make("UICorner",{CornerRadius=UDim.new(0,r)},o) end
+local function stroke(o,c,t) return make("UIStroke",{Color=c or BORDER,Thickness=math.max(t or 1,1),ApplyStrokeMode=Enum.ApplyStrokeMode.Border},o) end
+local activeTweens={}
+local function tween(o,t,p,style,dir)
+ local list=activeTweens[o] or {} activeTweens[o]=list
+ for i=#list,1,-1 do
+  local record=list[i] local conflict=false
+  for property in pairs(p) do if record.properties[property] then conflict=true break end end
+  if conflict then record.tween:Cancel() table.remove(list,i) end
+ end
+ local tw=TS:Create(o,TweenInfo.new(t,style or Enum.EasingStyle.Quint,dir or Enum.EasingDirection.Out),p)
+ local properties={} for property in pairs(p) do properties[property]=true end
+ local record={tween=tw,properties=properties}
+ table.insert(list,record)
+ tw.Completed:Connect(function()
+  local current=activeTweens[o] if not current then return end
+  local index=table.find(current,record) if index then table.remove(current,index) end
+  if #current==0 then activeTweens[o]=nil end
+ end)
+ tw:Play() return tw
+end
+local function text(to,str,pos,size,fs,color,align) return make("TextLabel",{Text=str,Position=pos,Size=size,BackgroundTransparency=1,Font=BOLD,TextSize=fs,TextColor3=color or LIGHT,TextXAlignment=align or Enum.TextXAlignment.Left,TextYAlignment=Enum.TextYAlignment.Center,ZIndex=6},to) end
+local function box(to,x,y,w,h,color,r) local f=make("Frame",{Position=UDim2.fromOffset(x,y),Size=UDim2.fromOffset(w,h),BackgroundColor3=color,BorderSizePixel=0},to) if r then round(f,r) end return f end
+local function gradient(o,rot,stops) return make("UIGradient",{Rotation=rot,Color=ColorSequence.new(stops)},o) end
+local function grad(o,rot) return gradient(o,rot or 120,{ColorSequenceKeypoint.new(0,hex("#FFFFFF")),ColorSequenceKeypoint.new(.45,hex("#B8B8C0")),ColorSequenceKeypoint.new(1,hex("#66666E"))}) end
+local function fadeLine(parent,x,y,w,h,vertical)
+ local f=box(parent,x,y,w,h,hex("#3A3A3E")) f.ZIndex=5
+ make("UIGradient",{Rotation=vertical and 90 or 0,Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,1),NumberSequenceKeypoint.new(.15,.6),NumberSequenceKeypoint.new(.35,.25),NumberSequenceKeypoint.new(.5,.1),NumberSequenceKeypoint.new(.65,.25),NumberSequenceKeypoint.new(.85,.6),NumberSequenceKeypoint.new(1,1)})},f)
+ return f
+end
+
+local gui=make("ScreenGui",{Name="XyroWindow",ResetOnSpawn=false,DisplayOrder=999,IgnoreGuiInset=true},parent)
+
+local main=make("Frame",{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.new(.5,0,.5,28),Size=UDim2.fromOffset(660,392),BackgroundColor3=hex("#0B0B0D"),BorderSizePixel=0,ClipsDescendants=false},gui)
+round(main,14) local mainStroke=stroke(main,hex("#4A4A52")) mainStroke.LineJoinMode=Enum.LineJoinMode.Round
+make("UIGradient",{Rotation=90,Color=ColorSequence.new({ColorSequenceKeypoint.new(0,hex("#55555F")),ColorSequenceKeypoint.new(.5,hex("#2A2A2E")),ColorSequenceKeypoint.new(1,hex("#17171A"))})},mainStroke)
+gradient(main,115,{ColorSequenceKeypoint.new(0,hex("#1D1D21")),ColorSequenceKeypoint.new(.35,hex("#0B0B0D")),ColorSequenceKeypoint.new(.7,hex("#040405")),ColorSequenceKeypoint.new(1,hex("#15151A"))})
+local scale=make("UIScale",{},main)
+local bottomLine=make("Frame",{AnchorPoint=Vector2.new(.5,1),Position=UDim2.new(.5,0,1,-1),Size=UDim2.new(1,-180,0,2),BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=.55,BorderSizePixel=0,ZIndex=50},main) round(bottomLine,1)
+gradient(bottomLine,0,{ColorSequenceKeypoint.new(0,Color3.new(1,1,1)),ColorSequenceKeypoint.new(.5,Color3.new(1,1,1)),ColorSequenceKeypoint.new(1,Color3.new(1,1,1))})
+bottomLine:FindFirstChildOfClass("UIGradient").Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,1),NumberSequenceKeypoint.new(.25,.45),NumberSequenceKeypoint.new(.75,.45),NumberSequenceKeypoint.new(1,1)})
+local shadow=make("ImageLabel",{AnchorPoint=Vector2.new(.5,.5),Size=UDim2.fromOffset(708,440),BackgroundTransparency=1,Image="rbxassetid://6014261993",ImageColor3=Color3.new(0,0,0),ImageTransparency=.4,ScaleType=Enum.ScaleType.Slice,SliceCenter=Rect.new(49,49,450,450),ZIndex=0},gui)
+local shadowScale=make("UIScale",{},shadow)
+local function syncShadow()
+ shadow.Position=main.Position+UDim2.fromOffset(0,6)
+ shadow.Visible=main.Visible
+ shadowScale.Scale=scale.Scale
+end
+main:GetPropertyChangedSignal("Position"):Connect(syncShadow)
+main:GetPropertyChangedSignal("Visible"):Connect(syncShadow)
+scale:GetPropertyChangedSignal("Scale"):Connect(syncShadow)
+syncShadow()
+local maximized=false
+local mainPos
+local defaultSize=100
+local userScale=defaultSize/100
+local function baseScale() local cam=workspace.CurrentCamera local v=cam and cam.ViewportSize or Vector2.new(1280,720) return math.min(1,(v.X-190)/660,(v.Y-56)/500)*userScale end
+local function maxScale() local cam=workspace.CurrentCamera local v=cam and cam.ViewportSize or Vector2.new(1280,720) return math.min(1.8,(v.X-16)/660,(v.Y-72)/392) end
+local base=baseScale() local defaultScale=base local camConn
+local function hookCamera()
+ if camConn then camConn:Disconnect() end
+ local cam=workspace.CurrentCamera if not cam then return end
+ camConn=cam:GetPropertyChangedSignal("ViewportSize"):Connect(function()
+  defaultScale=baseScale()
+  if not maximized then base=defaultScale
+  else base=maxScale() end
+  if main.Visible and scale.Scale>base*.97 then tween(scale,.25,{Scale=base}) end
+ end)
+end
+hookCamera()
+local cameraChangedConn=workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(hookCamera)
+
+local headerBg=box(main,1,1,658,40,hex("#0E0E10"),15) gradient(headerBg,0,{ColorSequenceKeypoint.new(0,hex("#1A1A1F")),ColorSequenceKeypoint.new(.5,hex("#0A0A0C")),ColorSequenceKeypoint.new(1,hex("#17171C"))})
+
+local top=make("Frame",{Size=UDim2.new(1,0,0,40),BackgroundTransparency=1,Active=true,ZIndex=5},main)
+local logoBg=box(top,10,6,28,28,CARD,8) grad(logoBg) stroke(logoBg,hex("#3F3F46"),1.5)
+local logo=make("ImageLabel",{Size=UDim2.fromScale(1,1),BackgroundTransparency=1,Image=LOGO,ScaleType=Enum.ScaleType.Crop,ZIndex=6},logoBg) round(logo,8)
+local titleLabel=text(top,"X Y R O",UDim2.fromOffset(46,0),UDim2.fromOffset(150,40),15) titleLabel.ZIndex=6
+local logoLetter=text(logoBg,"X",UDim2.fromScale(0,0),UDim2.fromScale(1,1),16,GREEN,Enum.TextXAlignment.Center) logoLetter.ZIndex=7 logoLetter.Visible=false
+fadeLine(top,SIDE,11,1,18,true)
+local mapPill=box(top,0,8,230,24,CARD,12) mapPill.AnchorPoint=Vector2.new(.5,0) mapPill.Position=UDim2.new(.5,0,0,8) mapPill.ZIndex=5 stroke(mapPill)
+local mapText=text(mapPill,"Loading...",UDim2.fromOffset(10,0),UDim2.new(1,-20,1,0),12,LIGHT,Enum.TextXAlignment.Center)
+mapText.TextTruncate=Enum.TextTruncate.AtEnd
+task.spawn(function() local ok,info=pcall(function() return game:GetService("MarketplaceService"):GetProductInfo(game.PlaceId) end) mapText.Text=ok and info.Name or "Unknown Map" end)
+
+local function topBtn(x) local b=make("TextButton",{Text="",Position=UDim2.new(1,x,0,5),Size=UDim2.fromOffset(30,30),BackgroundColor3=CARD2,BackgroundTransparency=1,AutoButtonColor=false,BorderSizePixel=0,ZIndex=6},top) round(b,8) return b end
+local maxBtn=topBtn(-98) lucideIcon(maxBtn,"scan",7,7,16,GRAY)
+local minBtn=topBtn(-66) lucideIcon(minBtn,"minus",7,7,16,GRAY)
+local closeBtn=topBtn(-34) lucideIcon(closeBtn,"x",7,7,16,GRAY)
+local function pressFx(btn,hover)
+ btn.MouseEnter:Connect(function() tween(btn,.2,{BackgroundColor3=hover or CARD2,BackgroundTransparency=0}) end)
+ btn.MouseLeave:Connect(function() tween(btn,.25,{BackgroundTransparency=1}) end)
+ btn.MouseButton1Down:Connect(function() tween(btn,.12,{BackgroundColor3=hover or CARD2,BackgroundTransparency=0}) end)
+ btn.MouseButton1Up:Connect(function() tween(btn,.25,{BackgroundTransparency=1}) end)
+end
+pressFx(minBtn) pressFx(maxBtn) pressFx(closeBtn,hex("#BE2D37"))
+
+fadeLine(main,14,40,632,1,false)
+local vLine=fadeLine(main,SIDE,40,1,340,true)
+
+local content=make("Frame",{Position=UDim2.fromOffset(SIDE+1,41),Size=UDim2.new(1,-SIDE-1,1,-41),BackgroundTransparency=1,ClipsDescendants=true},main)
+
+local sections={}
+local sideScroll=make("ScrollingFrame",{Position=UDim2.fromOffset(0,44),Size=UDim2.fromOffset(SIDE,256),BackgroundTransparency=1,BorderSizePixel=0,ScrollBarThickness=3,ScrollBarImageColor3=hex('#3A3A42'),CanvasSize=UDim2.new(),ZIndex=5},main)
+local sectionDefs={{"Menu",{{"house","Home"},{"layout-grid","Elements"},{"settings","Settings"}}}}
+for _,def in ipairs(sectionDefs) do
+ local head=make("TextButton",{Text="",Position=UDim2.fromOffset(10,52),Size=UDim2.fromOffset(SIDE-20,32),BackgroundColor3=CARD2,BackgroundTransparency=1,AutoButtonColor=false,BorderSizePixel=0,ZIndex=6},sideScroll)
+ round(head,8)
+ local lb=text(head,def[1],UDim2.fromOffset(12,0),UDim2.fromOffset(90,32),12)
+ local chev=lucideIcon(head,"chevron-down",SIDE-44,9,14,DIM) chev.Rotation=180
+ local secLine=nil
+ local startOpen=true local sec={head=head,label=lb,chev=chev,subs={},open=startOpen,name=def[1],line=secLine} chev.Rotation=startOpen and 180 or 0
+ for _,it in ipairs(def[2]) do
+  local sub=make("TextButton",{Text="",Position=UDim2.fromOffset(26,52),Size=UDim2.fromOffset(SIDE-36,26),BackgroundColor3=CARD2,BackgroundTransparency=1,AutoButtonColor=false,BorderSizePixel=0,ZIndex=9,Visible=true},sideScroll)
+  round(sub,8)
+  local ic=lucideIcon(sub,it[1],8,5,15,GRAY)
+  local tx=text(sub,it[2],UDim2.fromOffset(30,0),UDim2.fromOffset(80,26),12) tx.ZIndex=10 ic.ZIndex=10
+  sub.MouseEnter:Connect(function() if not sub:GetAttribute('active') then tween(sub,.2,{BackgroundColor3=CARD2,BackgroundTransparency=0}) end tween(ic,.2,{ImageColor3=LIGHT}) end)
+  sub.MouseLeave:Connect(function() if not sub:GetAttribute('active') then tween(sub,.25,{BackgroundTransparency=1}) end tween(ic,.25,{ImageColor3=GRAY}) end)
+  sub.Visible=sec.open sec.subs[#sec.subs+1]={btn=sub,icon=ic,tx=tx,name=it[2]}
+ end
+ sections[#sections+1]=sec
+end
+local function layoutSections(anim)
+ local y=6
+ for _,sec in ipairs(sections) do
+  if anim then tween(sec.head,.35,{Position=UDim2.fromOffset(10,y)}) else sec.head.Position=UDim2.fromOffset(10,y) end
+  for i,sb in ipairs(sec.subs) do
+   local sp=UDim2.fromOffset(26,y+i*28)
+   if anim then tween(sb.btn,.35,{Position=sp}) else sb.btn.Position=sp end
+  end
+  if sec.line then
+   local lh=sec.open and (#sec.subs*28-2) or 0
+   sec.line.Visible=sec.open
+   if anim then tween(sec.line,.35,{Position=UDim2.fromOffset(17,y+34),Size=UDim2.fromOffset(1,lh)}) else sec.line.Position=UDim2.fromOffset(17,y+34) sec.line.Size=UDim2.fromOffset(1,lh) end
+  end
+  y=y+32+(sec.open and #sec.subs*28 or 0)
+ end
+ sideScroll.CanvasSize=UDim2.fromOffset(0,y+4)
+end
+local function setSection(sec,open)
+ if sec.open==open then return end
+ sec.open=open sec.gen=(sec.gen or 0)+1
+ TS:Create(sec.chev,TweenInfo.new(.45,Enum.EasingStyle.Sine,Enum.EasingDirection.InOut),{Rotation=open and 180 or 0}):Play()
+ if open then
+  for _,sb in ipairs(sec.subs) do
+   sb.btn.Visible=true
+   sb.icon.ImageTransparency=0
+   sb.tx.TextTransparency=0
+  end
+ else
+  for _,sb in ipairs(sec.subs) do sb.btn.Visible=false end
+ end
+ layoutSections(true)
+end
+for _,sec in ipairs(sections) do
+ sec.head.MouseEnter:Connect(function() tween(sec.head,.2,{BackgroundTransparency=0}) end)
+ sec.head.MouseLeave:Connect(function() tween(sec.head,.25,{BackgroundTransparency=1}) end)
+ sec.head.Activated:Connect(function() setSection(sec,not sec.open) end)
+end
+local pageTitle=text(content,"",UDim2.fromOffset(18,14),UDim2.fromOffset(200,22),16) pageTitle.ZIndex=20
+local pages={}
+for _,sec in ipairs(sections) do for _,sb in ipairs(sec.subs) do
+ local nm=sb.name
+ local pg=make("CanvasGroup",{GroupTransparency=0,Position=UDim2.fromOffset(10,6),Size=UDim2.new(1,-20,1,-12),BackgroundColor3=hex("#141418"),BackgroundTransparency=1,BorderSizePixel=0,Visible=false,ZIndex=10},content)
+ pages[nm]=pg
+end end
+local currentPage=nil
+local indicator=box(sideScroll,18,0,6,6,Color3.new(1,1,1),3)
+indicator.ZIndex=12 indicator.Visible=false
+local activeBtn
+local function moveIndicator(anim)
+ if not activeBtn then return end
+ indicator.Visible=activeBtn.Visible
+ local pos=UDim2.fromOffset(26+(SIDE-36)-16,activeBtn.Position.Y.Offset+12)
+ if anim then tween(indicator,.3,{Position=pos}) else indicator.Position=pos end
+end
+for _,sec in ipairs(sections) do for _,sb in ipairs(sec.subs) do
+ local function follow() if activeBtn==sb.btn then moveIndicator(false) end end
+ sb.btn:GetPropertyChangedSignal("Position"):Connect(follow)
+ sb.btn:GetPropertyChangedSignal("Visible"):Connect(follow)
+end end
+local function openPage(nm)
+ for _,sec in ipairs(sections) do for _,sb in ipairs(sec.subs) do if sb.name==nm then setSection(sec,true) end end end
+ if currentPage==nm then return end currentPage=nm
+ for _,sec in ipairs(sections) do for _,sb in ipairs(sec.subs) do
+  local on=sb.name==nm
+  sb.btn:SetAttribute('active',on)
+  sb.btn.BackgroundColor3=on and hex("#26262C") or CARD2 sb.btn.BackgroundTransparency=on and 0 or 1
+ end end
+ for _,sec in ipairs(sections) do for _,sb in ipairs(sec.subs) do
+  if sb.name==nm then activeBtn=sb.btn end
+ end end
+ moveIndicator(indicator.Visible)
+ local pg=pages[nm] if not pg then return end
+ for k,o in pairs(pages) do if k~=nm then o.Visible=false o.GroupTransparency=1 end end
+ currentPage=nm
+ pg.Visible=true pg.GroupTransparency=1 pg.Position=UDim2.fromOffset(10,20)
+ tween(pg,.45,{Position=UDim2.fromOffset(10,6),GroupTransparency=0})
+ pageTitle.Visible=false pageTitle.Text=nm pageTitle.Position=UDim2.fromOffset(18,22) pageTitle.TextTransparency=1
+ tween(pageTitle,.4,{Position=UDim2.fromOffset(18,14),TextTransparency=0})
+end
+for _,sec in ipairs(sections) do for _,sb in ipairs(sec.subs) do sb.btn.Activated:Connect(function() openPage(sb.name) end) end end
+layoutSections(false)
+openPage("Home")
+
+local searchBg=box(main,12,306,SIDE-24,28,hex("#101013"),8) searchBg.ZIndex=20 local searchStroke=stroke(searchBg)
+local searchIcon=lucideIcon(searchBg,"search",9,7,14,GRAY) searchIcon.ZIndex=21
+local searchBox=make("TextBox",{Position=UDim2.fromOffset(29,0),Size=UDim2.new(1,-33,1,0),BackgroundTransparency=1,Font=BOLD,TextSize=12,TextColor3=LIGHT,PlaceholderText="Search...",PlaceholderColor3=DIM,Text="",ClearTextOnFocus=false,TextXAlignment=Enum.TextXAlignment.Left,ZIndex=21},searchBg)
+searchBox.Focused:Connect(function() tween(searchStroke,.3,{Color=hex("#55555C")}) tween(searchIcon,.3,{ImageColor3=LIGHT}) end)
+searchBox.FocusLost:Connect(function() tween(searchStroke,.3,{Color=BORDER}) tween(searchIcon,.3,{ImageColor3=GRAY}) end)
+
+fadeLine(main,14,346,SIDE-18,1,false)
+local verPill=box(main,0,0,44,18,hex("#0E2E1B"),9) verPill.Position=UDim2.fromOffset(102,11) verPill.ZIndex=22 stroke(verPill,GREEN,1)
+local verTx=text(verPill,"V1.0.0",UDim2.fromOffset(0,0),UDim2.fromScale(1,1),10,GREEN,Enum.TextXAlignment.Center) verTx.ZIndex=23
+local avatar=make("ImageLabel",{Position=UDim2.fromOffset(12,353),Size=UDim2.fromOffset(30,30),BackgroundColor3=CARD,Image="rbxthumb://type=AvatarHeadShot&id="..player.UserId.."&w=150&h=150",ZIndex=6},main)
+round(avatar,14) stroke(avatar)
+local dotOnline=box(main,33,375,9,9,GREEN,5) dotOnline.ZIndex=7 stroke(dotOnline,hex("#050506"),2)
+local nameText=text(main,player.DisplayName,UDim2.fromOffset(49,352),UDim2.fromOffset(95,15),12) nameText.TextTruncate=Enum.TextTruncate.AtEnd
+local userText=text(main,"@"..player.Name,UDim2.fromOffset(49,368),UDim2.fromOffset(95,13),11,DIM) userText.TextTruncate=Enum.TextTruncate.AtEnd
+
+local openBtn=make("ImageButton",{Visible=false,Position=UDim2.new(0,34,0,82),Size=UDim2.fromOffset(58,58),BackgroundColor3=hex("#0A0A0C"),AutoButtonColor=false,Image=LOGO,ScaleType=Enum.ScaleType.Crop},gui)
+round(openBtn,14) local obStroke=stroke(openBtn) obStroke.LineJoinMode=Enum.LineJoinMode.Round
+local openScale=make("UIScale",{Scale=0},openBtn)
+mainPos=main.Position
+local Lighting=game:GetService("Lighting")
+local oldBlur=Lighting:FindFirstChild("VyrexBlur") if oldBlur then oldBlur:Destroy() end
+local blur=make("BlurEffect",{Name="VyrexBlur",Size=0,Enabled=false},Lighting)
+gui.Destroying:Connect(function() if blur then blur:Destroy() end end)
+local function setBlur(on)
+ blur.Enabled=true
+ local tw=TS:Create(blur,TweenInfo.new(on and .45 or .3,Enum.EasingStyle.Quint,Enum.EasingDirection.Out),{Size=on and 14 or 0})
+ tw:Play()
+ if not on then tw.Completed:Connect(function(st) if st==Enum.PlaybackState.Completed and blur.Size==0 then blur.Enabled=false end end) end
+end
+local showGen=0
+local function show(vis)
+ showGen=showGen+1 local g=showGen setBlur(vis)
+ if vis then
+  openBtn.Visible=false openScale.Scale=0
+  main.Visible=true scale.Scale=base*.96
+  main.Position=UDim2.new(mainPos.X.Scale,mainPos.X.Offset,mainPos.Y.Scale,mainPos.Y.Offset+44)
+  TS:Create(scale,TweenInfo.new(.55,Enum.EasingStyle.Quint,Enum.EasingDirection.Out),{Scale=base}):Play()
+  TS:Create(main,TweenInfo.new(.55,Enum.EasingStyle.Quint,Enum.EasingDirection.Out),{Position=mainPos}):Play()
+ else
+  local tw=TS:Create(scale,TweenInfo.new(.35,Enum.EasingStyle.Quint,Enum.EasingDirection.In),{Scale=base*.96})
+  TS:Create(main,TweenInfo.new(.35,Enum.EasingStyle.Quint,Enum.EasingDirection.In),{Position=UDim2.new(mainPos.X.Scale,mainPos.X.Offset,mainPos.Y.Scale,mainPos.Y.Offset+44)}):Play()
+  tw:Play()
+  tw.Completed:Connect(function(st) if st==Enum.PlaybackState.Completed and g==showGen then main.Visible=false main.Position=mainPos end end)
+  return tw
+ end
+end
+setBlur(true)
+local function minimize()
+ if not main.Visible then return end
+ show(false) local g=showGen
+ task.delay(.18,function() if g~=showGen then return end
+  openBtn.Visible=true openBtn.ImageTransparency=1 openBtn.BackgroundTransparency=1 obStroke.Transparency=1 openScale.Scale=0
+  TS:Create(openBtn,TweenInfo.new(.3,Enum.EasingStyle.Quint,Enum.EasingDirection.Out),{ImageTransparency=0,BackgroundTransparency=0}):Play()
+  TS:Create(obStroke,TweenInfo.new(.3,Enum.EasingStyle.Quint,Enum.EasingDirection.Out),{Transparency=0}):Play()
+  TS:Create(openScale,TweenInfo.new(.45,Enum.EasingStyle.Back,Enum.EasingDirection.Out),{Scale=1}):Play()
+ end)
+end
+minBtn.Activated:Connect(minimize)
+local preMaxPos
+local function toggleMax()
+ maximized=not maximized
+ base=maximized and maxScale() or defaultScale
+ if maximized then preMaxPos=main.Position mainPos=UDim2.new(.5,0,.5,28) tween(main,.45,{Position=mainPos})
+ elseif preMaxPos then mainPos=preMaxPos tween(main,.45,{Position=mainPos}) end
+ TS:Create(scale,TweenInfo.new(.45,Enum.EasingStyle.Back,Enum.EasingDirection.Out),{Scale=base}):Play()
+end
+maxBtn.Activated:Connect(toggleMax)
+local opening=false
+local obDrag,obMoved,obStart,obPos,obInput=false,false
+local obChanged,obEnded
+openBtn.InputBegan:Connect(function(input)
+ if input.UserInputType~=Enum.UserInputType.MouseButton1 and input.UserInputType~=Enum.UserInputType.Touch then return end
+ obDrag=true obMoved=false obStart=input.Position obInput=input local vp0=workspace.CurrentCamera.ViewportSize obPos=Vector2.new(vp0.X*openBtn.Position.X.Scale+openBtn.Position.X.Offset,vp0.Y*openBtn.Position.Y.Scale+openBtn.Position.Y.Offset)
+end)
+obChanged=UIS.InputChanged:Connect(function(input)
+ if not obDrag or input~=obInput then return end
+ if input.UserInputType~=Enum.UserInputType.MouseMovement and input.UserInputType~=Enum.UserInputType.Touch then return end
+ local d=input.Position-obStart
+ if d.Magnitude>7 then obMoved=true end
+ if not obMoved then return end
+ local vp=workspace.CurrentCamera.ViewportSize
+ local x=math.clamp(obPos.X+d.X,4,vp.X-62) local y=math.clamp(obPos.Y+d.Y,4,vp.Y-62)
+ openBtn.Position=UDim2.fromOffset(x,y)
+end)
+obEnded=UIS.InputEnded:Connect(function(input)
+ if input==obInput then
+  obInput=nil if obDrag then task.delay(.05,function() obDrag=false end) end
+ end
+end)
+gui.Destroying:Connect(function() if obChanged then obChanged:Disconnect() end if obEnded then obEnded:Disconnect() end end)
+local function restore()
+ if opening then return end opening=true
+ TS:Create(openScale,TweenInfo.new(.12,Enum.EasingStyle.Quint,Enum.EasingDirection.Out),{Scale=.82}):Play()
+ task.delay(.12,function()
+  TS:Create(openScale,TweenInfo.new(.2,Enum.EasingStyle.Back,Enum.EasingDirection.Out),{Scale=1.12}):Play()
+  TS:Create(openBtn,TweenInfo.new(.2,Enum.EasingStyle.Quint,Enum.EasingDirection.Out),{ImageTransparency=1,BackgroundTransparency=1}):Play()
+  TS:Create(obStroke,TweenInfo.new(.2,Enum.EasingStyle.Quint,Enum.EasingDirection.Out),{Transparency=1}):Play()
+ end)
+ task.delay(.3,function() openBtn.Visible=false opening=false show(true) end)
+end
+openBtn.Activated:Connect(function()
+ if obMoved then obMoved=false return end
+ restore()
+end)
+
+local popupOpen=false
+local function popup(opts)
+	if popupOpen then return end
+	popupOpen=true
+	local dim=make("TextButton",{Text="",AutoButtonColor=false,Size=UDim2.fromScale(1,1),BackgroundColor3=hex("#050507"),BackgroundTransparency=1,BorderSizePixel=0,Active=true,ZIndex=50},main)
+	round(dim,14)
+	tween(dim,.25,{BackgroundTransparency=.45})
+	local glow=make("Frame",{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.56),Size=UDim2.fromOffset(316,212),BackgroundColor3=hex("#E5484D"),BackgroundTransparency=.92,BorderSizePixel=0,ZIndex=50},dim) round(glow,24)
+	local card=make("Frame",{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.56),Size=UDim2.fromOffset(300,196),BackgroundColor3=hex("#141418"),BackgroundTransparency=.04,BorderSizePixel=0,ZIndex=51},dim)
+	round(card,14)
+	tween(glow,.32,{Position=UDim2.fromScale(.5,.5)},Enum.EasingStyle.Quint,Enum.EasingDirection.Out)
+	local cs=stroke(card,hex("#3A3A44"),1) cs.Transparency=.35
+	local grad2=make("UIGradient",{Color=ColorSequence.new({ColorSequenceKeypoint.new(0,hex("#2A2A32")),ColorSequenceKeypoint.new(1,hex("#101014"))}),Rotation=90},card)
+	local sc=make("UIScale",{Scale=.88},card)
+	tween(card,.32,{Position=UDim2.fromScale(.5,.5)},Enum.EasingStyle.Quint,Enum.EasingDirection.Out)
+	tween(sc,.32,{Scale=1},Enum.EasingStyle.Back,Enum.EasingDirection.Out)
+	local ring=box(card,126,18,48,48,hex("#2A1216"),24) ring.ZIndex=52
+	local ringStroke=stroke(ring,hex("#E5484D"),1) ringStroke.Transparency=.45
+	local picon=lucideIcon(card,"power",138,30,24,hex("#FF6B70")) picon.ZIndex=53
+	local ttl=text(card,opts.title or "",UDim2.fromOffset(24,76),UDim2.fromOffset(252,24),16,LIGHT) ttl.ZIndex=53 ttl.TextXAlignment=Enum.TextXAlignment.Center
+	local body=text(card,opts.content or "",UDim2.fromOffset(32,100),UDim2.fromOffset(236,32),12,DIM) body.ZIndex=53
+	body.TextWrapped=true body.TextYAlignment=Enum.TextYAlignment.Top body.TextXAlignment=Enum.TextXAlignment.Center body.Font=Enum.Font.GothamMedium
+	task.spawn(function() while dim.Parent do tween(ring,.7,{BackgroundTransparency=.35}) task.wait(.75) if not dim.Parent then break end tween(ring,.7,{BackgroundTransparency=0}) task.wait(.75) end end)
+	local function closePopup()
+		popupOpen=false
+		tween(dim,.2,{BackgroundTransparency=1})
+		tween(card,.24,{Position=UDim2.fromScale(.5,.56)},Enum.EasingStyle.Quint,Enum.EasingDirection.In)
+		tween(glow,.24,{Position=UDim2.fromScale(.5,.56)},Enum.EasingStyle.Quint,Enum.EasingDirection.In)
+		tween(sc,.24,{Scale=.9},Enum.EasingStyle.Quint,Enum.EasingDirection.In)
+		task.delay(.26,function() dim:Destroy() end)
+	end
+	local options=opts.options or {{text="OK"}}
+	local bw=math.floor((300-40-(#options-1)*10)/#options)
+	for i,opt in ipairs(options) do
+		local danger=opt.style=="danger"
+		local b=make("TextButton",{Text=opt.text or "OK",Position=UDim2.fromOffset(20+(i-1)*(bw+10),196-54),Size=UDim2.fromOffset(bw,38),BackgroundColor3=danger and hex("#E5484D") or hex("#23232B"),BackgroundTransparency=danger and 0 or .15,TextColor3=LIGHT,Font=BOLD,TextSize=13,AutoButtonColor=false,BorderSizePixel=0,ZIndex=53,Active=true},card)
+		round(b,12) if not danger then local bs=stroke(b,hex("#34343E"),1) bs.Transparency=.4 end
+		local bsc=make("UIScale",{Scale=1},b)
+		b.MouseEnter:Connect(function() tween(b,.15,{BackgroundColor3=danger and hex("#E5484D") or hex("#282830")}) end)
+		b.MouseLeave:Connect(function() tween(b,.2,{BackgroundColor3=danger and hex("#E5484D") or hex("#23232B")}) tween(bsc,.15,{Scale=1}) end)
+		b.MouseButton1Down:Connect(function() tween(bsc,.1,{Scale=.96}) end)
+		b.MouseButton1Up:Connect(function() tween(bsc,.15,{Scale=1}) end)
+		b.Activated:Connect(function()
+			closePopup()
+			if opt.callback then opt.callback() end
+		end)
+	end
+end
+
+closeBtn.Activated:Connect(function()
+	popup({
+		title="Close Xyro?",
+		content="The script will close completely. You will need to execute it again to reopen.",
+		options={
+			{text="Cancel"},
+			{text="Close",style="danger",callback=function()
+				local tw=show(false) if tw then tw.Completed:Wait() end gui:Destroy()
+			end},
+		},
+	})
+end)
+
+local snapEdge,lockPos=false,false
+local dragging=false local dragInput
+local dragStart,startCenter
+local lastTopTap,lastTopPos
+top.InputBegan:Connect(function(input)
+ if input.UserInputType~=Enum.UserInputType.MouseButton1 and input.UserInputType~=Enum.UserInputType.Touch then return end
+ if lockPos then return end
+ if input.Position.X>main.AbsolutePosition.X+main.AbsoluteSize.X-115*scale.Scale then return end
+ local now=os.clock()
+ if lastTopTap and now-lastTopTap<.35 and (input.Position-lastTopPos).Magnitude<50 then
+  lastTopTap=nil dragging=false dragInput=nil toggleMax() return
+ end
+ lastTopTap=now lastTopPos=input.Position
+ dragging=true dragInput=input dragStart=input.Position
+ startCenter=main.Position
+end)
+local c1=UIS.InputChanged:Connect(function(input)
+ if not dragging or input~=dragInput then return end
+ if input.UserInputType~=Enum.UserInputType.MouseMovement and input.UserInputType~=Enum.UserInputType.Touch then return end
+ local camera=workspace.CurrentCamera local viewport=camera and camera.ViewportSize
+ if not viewport then return end
+ local delta=input.Position-dragStart
+ local x=startCenter.X.Offset+delta.X
+ local y=startCenter.Y.Offset+delta.Y
+ x=math.clamp(x,-viewport.X/2+70,viewport.X/2-70)
+ y=math.clamp(y,-viewport.Y/2+main.AbsoluteSize.Y/2+46,viewport.Y/2-70)
+ if snapEdge then local th=18 local hw,hh=main.AbsoluteSize.X/2,main.AbsoluteSize.Y/2 if math.abs(x-(-viewport.X/2+hw))<th then x=-viewport.X/2+hw elseif math.abs(x-(viewport.X/2-hw))<th then x=viewport.X/2-hw end if math.abs(y-(-viewport.Y/2+hh+46))<th then y=-viewport.Y/2+hh+46 elseif math.abs(y-(viewport.Y/2-hh))<th then y=viewport.Y/2-hh end end
+ main.Position=UDim2.new(0.5,x,0.5,y)
+ mainPos=main.Position
+end)
+local c2=UIS.InputEnded:Connect(function(input)
+ if input==dragInput then dragging=false dragInput=nil end
+end)
+local c3=UIS.WindowFocusReleased:Connect(function() dragging=false end)
+gui.Destroying:Connect(function()
+ c1:Disconnect() c2:Disconnect() c3:Disconnect()
+ if camConn then camConn:Disconnect() camConn=nil end
+ if cameraChangedConn then cameraChangedConn:Disconnect() cameraChangedConn=nil end
+ table.clear(activeTweens)
+end)
+
+local features={}
+local panel=make("Frame",{AnchorPoint=Vector2.new(1,0),Position=UDim2.fromOffset(-14,0),Size=UDim2.fromOffset(168,262),BackgroundColor3=hex("#0B0B0D"),BorderSizePixel=0,ClipsDescendants=true,Visible=false,ZIndex=30},main)
+round(panel,14) stroke(panel)
+gradient(panel,130,{ColorSequenceKeypoint.new(0,hex("#141418")),ColorSequenceKeypoint.new(.5,hex("#060607")),ColorSequenceKeypoint.new(1,hex("#111116"))})
+local vSep=box(panel,166,12,1,238,BORDER) vSep.ZIndex=3 vSep.BackgroundTransparency=1
+local panelList=make("ScrollingFrame",{Position=UDim2.fromOffset(10,12),Size=UDim2.fromOffset(148,238),BackgroundTransparency=1,BorderSizePixel=0,ScrollBarThickness=0,CanvasSize=UDim2.new(),ZIndex=31},panel)
+local panelScale=make("UIScale",{Scale=1},panel)
+local panelOpen=false
+local panelTween
+local panelToken=0
+local function setPanel(open)
+ if open==panelOpen then return end
+ panelOpen=open panelToken=panelToken+1 local token=panelToken
+ if panelTween then panelTween:Cancel() panelTween=nil end
+ if open then
+  panel.Visible=true
+  local flip=main.AbsolutePosition.X<(168+28)*scale.Scale
+  local endX=flip and main.AbsoluteSize.X/scale.Scale+14 or -14
+  panel.AnchorPoint=flip and Vector2.new(0,0) or Vector2.new(1,0)
+  panel.Position=UDim2.fromOffset(endX+(flip and -26 or 26),0)
+  panel.BackgroundTransparency=1
+  panelScale.Scale=.94
+  panelTween=TS:Create(panel,TweenInfo.new(.32,Enum.EasingStyle.Quint,Enum.EasingDirection.Out),{Position=UDim2.fromOffset(endX,0),BackgroundTransparency=0})
+  panelTween:Play()
+  TS:Create(panelScale,TweenInfo.new(.32,Enum.EasingStyle.Quint,Enum.EasingDirection.Out),{Scale=1}):Play()
+  tween(vSep,.25,{BackgroundTransparency=.3})
+ else
+  vSep.BackgroundTransparency=1
+  panelTween=TS:Create(panel,TweenInfo.new(.22,Enum.EasingStyle.Quart,Enum.EasingDirection.In),{Position=UDim2.fromOffset(panel.Position.X.Offset+(panel.AnchorPoint.X==0 and -26 or 26),0),BackgroundTransparency=1})
+  TS:Create(panelScale,TweenInfo.new(.22,Enum.EasingStyle.Quart,Enum.EasingDirection.In),{Scale=.94}):Play()
+  panelTween:Play()
+  panelTween.Completed:Connect(function(state)
+   if state==Enum.PlaybackState.Completed and panelToken==token and not panelOpen then panel.Visible=false end
+  end)
+ end
+end
+local panelRows={}
+local function renderResults()
+ for i=#panelRows+1,#features do
+   local f=features[i]
+   local row=make("TextButton",{Text="",Size=UDim2.fromOffset(148,46),BackgroundColor3=CARD2,BackgroundTransparency=.55,AutoButtonColor=false,BorderSizePixel=0,ZIndex=32},panelList)
+   round(row,8)
+   local t1=text(row,f[1],UDim2.fromOffset(12,5),UDim2.fromOffset(145,18),13) t1.ZIndex=33
+   local t2=text(row,f[2],UDim2.fromOffset(12,25),UDim2.fromOffset(145,14),11,DIM) t2.ZIndex=33
+   row.MouseEnter:Connect(function() tween(row,.2,{BackgroundTransparency=0}) end)
+   row.MouseLeave:Connect(function() tween(row,.25,{BackgroundTransparency=.55}) end)
+   row.Activated:Connect(function() openPage(f[3]) setPanel(false) end)
+   panelRows[#panelRows+1]={row=row,f=f}
+ end
+ local q=string.lower(searchBox.Text) local y=0 local n=0
+ for _,r in ipairs(panelRows) do
+  local hit=q=="" or string.find(string.lower(r.f[1]),q,1,true) or string.find(string.lower(r.f[2]),q,1,true)
+  r.row.Visible=hit
+  if hit then r.row.Position=UDim2.fromOffset(0,y) y=y+50 n=n+1 end
+ end
+ local e=panelList:FindFirstChild("NoRes")
+ if n==0 and not e then e=text(panelList,"No results",UDim2.fromOffset(12,8),UDim2.fromOffset(170,18),12,DIM) e.Name="NoRes" e.ZIndex=33 end
+ if e then e.Visible=(n==0) end
+ panelList.CanvasSize=UDim2.fromOffset(0,y)
+end
+renderResults()
+minBtn.Activated:Connect(function() setPanel(false) searchBox:ReleaseFocus() end)
+closeBtn.Activated:Connect(function() setPanel(false) end)
+searchBox.Focused:Connect(function() if not panelOpen then setPanel(true) renderResults() end end)
+local renderToken=0
+searchBox:GetPropertyChangedSignal("Text"):Connect(function() if not panelOpen then return end renderToken=renderToken+1 local tk=renderToken task.delay(.06,function() if tk==renderToken and panelOpen then renderResults() end end) end)
+searchBox.FocusLost:Connect(function(enter) if enter and searchBox.Text=="" then setPanel(false) end end)
+local searchConn=UIS.InputBegan:Connect(function(input)
+ if not panelOpen then return end
+ if input.UserInputType~=Enum.UserInputType.MouseButton1 and input.UserInputType~=Enum.UserInputType.Touch then return end
+ local p=input.Position
+ local function inside(o) local a,sz=o.AbsolutePosition,o.AbsoluteSize return p.X>=a.X and p.X<=a.X+sz.X and p.Y>=a.Y and p.Y<=a.Y+sz.Y end
+ if not inside(panel) and not inside(searchBg) then setPanel(false) searchBox:ReleaseFocus() end
+end)
+gui.Destroying:Connect(function() searchConn:Disconnect() end)
+
+-- Toggle: desain diadaptasi dari Toggle (c) 2026 Corridon Capital, MPL-2.0 (https://mozilla.org/MPL/2.0/)
+local function createToggle(parent,x,y,w,h,title,iconName,default,callback)
+	local state=default and true or false
+	local card=make("Frame",{Position=UDim2.fromOffset(x,y),Size=UDim2.fromOffset(w,h),BackgroundColor3=CARD2,BackgroundTransparency=.45,BorderSizePixel=0,ZIndex=11},parent)
+	round(card,12)
+	local edge=stroke(card,hex("#2A2A30")) edge.Transparency=.4
+	local tx=20
+	if iconName then local ic=lucideIcon(card,iconName,20,0,16,GREEN) ic.Position=UDim2.new(0,20,.5,-8) ic.ZIndex=13 tx=41 end
+	local lbl=text(card,title,UDim2.fromOffset(tx,0),UDim2.new(1,-tx-80,1,0),14,LIGHT) lbl.ZIndex=13 lbl.TextTruncate=Enum.TextTruncate.AtEnd
+
+	local rail=make("Frame",{AnchorPoint=Vector2.new(1,.5),Position=UDim2.new(1,-15,.5,0),Size=UDim2.fromOffset(50,21),BackgroundColor3=hex("#26262E"),BorderSizePixel=0,ZIndex=12},card)
+	round(rail,15)
+	local railEdge=stroke(rail,Color3.new(1,1,1)) railEdge.Transparency=.85
+	local glow=box(rail,0,0,31,23,GREEN,12) glow.AnchorPoint=Vector2.new(0,.5) glow.ZIndex=13
+	local knob=box(rail,0,0,25,17,Color3.new(1,1,1),12) knob.AnchorPoint=Vector2.new(0,.5) knob.ZIndex=14
+	local knobEdge=stroke(knob,Color3.new(1,1,1))
+	local hit=make("TextButton",{Text="",Size=UDim2.fromScale(1,1),BackgroundTransparency=1,ZIndex=16},card)
+
+	local expo=Enum.EasingStyle.Exponential
+	local function render(anim)
+		local t=anim and .6 or 0
+		local kx=state and 22 or 3
+		tween(knob,t,{Position=UDim2.new(0,kx,.5,0),BackgroundColor3=state and GREEN or Color3.new(1,1,1),BackgroundTransparency=state and 0 or .8},expo)
+		tween(knobEdge,t,{Color=state and hex("#7CFFB2") or Color3.new(1,1,1),Transparency=state and 0 or .7},expo)
+		tween(glow,t,{Position=UDim2.new(0,kx-3,.5,0),BackgroundTransparency=state and .75 or 1},expo)
+	end
+
+	local obj
+	hit.MouseEnter:Connect(function() tween(card,.25,{BackgroundTransparency=.2}) end)
+	hit.MouseLeave:Connect(function() tween(card,.25,{BackgroundTransparency=.45}) end)
+	local pressing=false
+	hit.Activated:Connect(function()
+		if pressing then return end
+		pressing=true
+		tween(edge,.25,{Transparency=1})
+		tween(card,.6,{Size=UDim2.fromOffset(w-6,h)},expo)
+		state=not state obj.value=state
+		render(true)
+		task.delay(.11,function()
+			pressing=false
+			tween(card,.25,{Size=UDim2.fromOffset(w,h)},expo)
+			tween(edge,.25,{Transparency=.4})
+		end)
+		if callback then callback(state) end
+	end)
+
+	obj={Frame=card,value=state}
+	function obj.Get() return state end
+	function obj.Set(self,v,skipCallback)
+		if type(self)~="table" then v,skipCallback=self,v end
+		state=v and true or false obj.value=state
+		render(true)
+		if not skipCallback and callback then callback(state) end
+	end
+	render(false)
+	return obj
+end
+
+-- CONFIG
+local HttpService=game:GetService("HttpService")
+local CONFIG="XyroConfig.json"
+local config={}
+pcall(function() if isfile and isfile(CONFIG) then config=HttpService:JSONDecode(readfile(CONFIG)) end end)
+local function save(flag,v)
+	if not flag then return end
+	config[flag]=v
+	pcall(function() if writefile then writefile(CONFIG,HttpService:JSONEncode(config)) end end)
+end
+local function load(flag,default)
+	if flag and config[flag]~=nil then return config[flag] end
+	return default
+end
+local function connect(signal,fn)
+	local c=signal:Connect(fn)
+	gui.Destroying:Connect(function() c:Disconnect() end)
+	return c
+end
+local function isPress(i) return i.UserInputType==Enum.UserInputType.MouseButton1 or i.UserInputType==Enum.UserInputType.Touch end
+
+local window={Popup=function(self,opts) popup(opts or self) end}
+local keybinds={}
+local function newTab(pageName)
+	local scroll=make("ScrollingFrame",{Size=UDim2.fromScale(1,1),BackgroundTransparency=1,BorderSizePixel=0,ScrollBarThickness=3,ScrollBarImageColor3=GREEN,CanvasSize=UDim2.new(),AutomaticCanvasSize=Enum.AutomaticSize.Y,ScrollingDirection=Enum.ScrollingDirection.Y,ZIndex=11},pages[pageName])
+	make("UIListLayout",{Padding=UDim.new(0,5),SortOrder=Enum.SortOrder.LayoutOrder},scroll)
+	make("UIPadding",{PaddingLeft=UDim.new(0,22),PaddingTop=UDim.new(0,2),PaddingBottom=UDim.new(0,8)},scroll)
+	local tab={}
+	local order=0
+	local function card(h,title)
+		order=order+1
+		local c=make("Frame",{Size=UDim2.fromOffset(445,h),BackgroundColor3=CARD2,BackgroundTransparency=.45,BorderSizePixel=0,ClipsDescendants=true,LayoutOrder=order,ZIndex=11},scroll)
+		round(c,12)
+		if title then
+			features[#features+1]={title,pageName,pageName}
+		end
+		return c
+	end
+	local function label(c,str,x,y,w,h,color,size,align)
+		local l=text(c,str,UDim2.fromOffset(x,y),UDim2.fromOffset(w,h),size or 12,color or LIGHT,align) l.ZIndex=13
+		return l
+	end
+	local function button(c,str,x,y,w,h)
+		local b=make("TextButton",{Text=str,Position=UDim2.fromOffset(x,y),Size=UDim2.fromOffset(w,h),BackgroundColor3=hex("#2E2E33"),Font=BOLD,TextSize=12,TextColor3=LIGHT,TextTruncate=Enum.TextTruncate.AtEnd,AutoButtonColor=true,BorderSizePixel=0,ZIndex=13},c)
+		round(b,8)
+		return b
+	end
+
+	function tab:CreateSection(name)
+		local c=card(18) c.BackgroundTransparency=1
+		label(c,string.upper(name),4,0,437,18,GRAY,11)
+	end
+	function tab:CreateLabel(str)
+		local c=card(32)
+		local l=label(c,str,14,0,417,32,GRAY,12) l.TextWrapped=true
+		return {Frame=c,Set=function(_,v) l.Text=v end}
+	end
+	-- Button, Input, Color Picker, Console, Group, Tag, Toast: desain diadaptasi dari
+	-- komponen (c) 2026 Corridon Capital, MPL-2.0 (https://mozilla.org/MPL/2.0/)
+	local function pressButton(c,name,icon,w,callback)
+		local edge=stroke(c,hex("#2A2A30")) edge.Transparency=.4
+		local tx=14
+		if icon then lucideIcon(c,icon,14,10,16,GREEN).ZIndex=13 tx=36 end
+		local t=label(c,name,tx,0,w-tx-30,36) t.TextTruncate=Enum.TextTruncate.AtEnd
+		lucideIcon(c,"chevron-right",w-24,11,14,DIM).ZIndex=13
+		local hit=make("TextButton",{Text="",Size=UDim2.fromScale(1,1),BackgroundTransparency=1,ZIndex=16},c)
+		hit.MouseEnter:Connect(function() tween(c,.25,{BackgroundTransparency=.2}) end)
+		hit.MouseLeave:Connect(function() tween(c,.25,{BackgroundTransparency=.45}) end)
+		local busy=false
+		hit.Activated:Connect(function()
+			if busy then return end
+			busy=true
+			tween(edge,.25,{Transparency=1})
+			tween(c,.6,{Size=UDim2.fromOffset(w-6,36)},Enum.EasingStyle.Exponential)
+			task.delay(.11,function()
+				busy=false
+				tween(c,.25,{Size=UDim2.fromOffset(w,36)},Enum.EasingStyle.Exponential)
+				tween(edge,.25,{Transparency=.4})
+			end)
+			if callback then
+				task.spawn(function()
+					local ok,err=pcall(callback)
+					if not ok then
+						warn(err)
+						tween(c,.15,{BackgroundColor3=hex("#5A1E22")}) task.wait(.6) tween(c,.4,{BackgroundColor3=CARD2})
+					end
+				end)
+			end
+		end)
+		return {Frame=c,SetName=function(_,v) t.Text=v end}
+	end
+	function tab:CreateButton(opts)
+		local name=opts.name or "Button"
+		return pressButton(card(36,name),name,opts.icon,445,opts.callback)
+	end
+	function tab:CreateToggle(opts)
+		local name=opts.name or "Toggle"
+		order=order+1
+		features[#features+1]={name,pageName,pageName}
+		local default=load(opts.flag,opts.value or false)
+		local o=createToggle(scroll,0,0,445,36,name,opts.icon or "power",default,function(v)
+			save(opts.flag,v)
+			if opts.callback then opts.callback(v) end
+		end)
+		o.Frame.LayoutOrder=order o.flag=opts.flag
+		if default and opts.callback then task.defer(opts.callback,default) end
+		return o
+	end
+	-- Slider: desain diadaptasi dari Slider (c) 2026 Corridon Capital, MPL-2.0 (https://mozilla.org/MPL/2.0/)
+	function tab:CreateSlider(opts)
+		local name=opts.name or "Slider"
+		local range=opts.range or {0,100}
+		local min,max=math.min(range[1],range[2]),math.max(range[1],range[2])
+		local step=opts.increment or opts.step or 1
+		if step<=0 then step=1 end
+		local decimals=0
+		while decimals<6 and math.abs(step*10^decimals-math.floor(step*10^decimals+.5))>1e-9 do decimals=decimals+1 end
+		local suffix=opts.suffix or ""
+		local function snap(v) return math.clamp(min+math.floor((v-min)/step+.5)*step,min,max) end
+		local function format(v) return string.format("%."..decimals.."f",v)..(suffix~="" and " "..suffix or "") end
+
+		local c=card(44,name)
+		local tx=20
+		if opts.icon then lucideIcon(c,opts.icon,20,14,16,GREEN).ZIndex=13 tx=42 end
+		local title=label(c,name,tx,6,170-(tx-20),16,LIGHT,14) title.TextTruncate=Enum.TextTruncate.AtEnd
+		local out=label(c,"",tx,23,170-(tx-20),14,LIGHT,11) out.TextTransparency=.3
+
+		local TX,TW=199,222
+		local track=box(c,TX,15,TW,14,hex("#26262E"),13) track.ZIndex=12
+		local fill=box(track,0,0,0,14,Color3.new(1,1,1),13) fill.ZIndex=13
+		local fg=gradient(fill,2,{ColorSequenceKeypoint.new(0,GREEN),ColorSequenceKeypoint.new(1,GREEN)})
+		fg.Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,.85),NumberSequenceKeypoint.new(1,0)})
+		local handle=box(fill,0,0,35,20,Color3.new(1,1,1),20) handle.ZIndex=15
+		handle.AnchorPoint=Vector2.new(.5,.5) handle.Position=UDim2.new(1,0,.5,0)
+		local glow=stroke(handle,GREEN,3) glow.Transparency=.8
+		local hit=make("TextButton",{Text="",Position=UDim2.fromOffset(TX-18,5),Size=UDim2.fromOffset(TW+36,34),BackgroundTransparency=1,ZIndex=16},c)
+
+		local obj={Frame=c}
+		local follow=Enum.EasingStyle.Quint
+		local expo=Enum.EasingStyle.Exponential
+		local function show(v,t,style)
+			obj.value=v
+			out.Text=format(v)
+			local ratio=max>min and (v-min)/(max-min) or 0
+			tween(fill,t,{Size=UDim2.new(ratio,0,1,0)},style or follow)
+		end
+		local active
+		local function fire(dragging) if opts.callback then opts.callback(obj.value,dragging) end end
+		local function fromInput(i)
+			if track.AbsoluteSize.X<=0 then return end
+			local a=math.clamp((i.Position.X-track.AbsolutePosition.X)/track.AbsoluteSize.X,0,1)
+			local v=snap(min+(max-min)*a)
+			if v~=obj.value then show(v,.3) fire(true) end
+		end
+		local function held(on)
+			tween(handle,.3,{Size=on and UDim2.fromOffset(41,22) or UDim2.fromOffset(35,20),BackgroundTransparency=on and .7 or 0},expo)
+			tween(glow,.3,{Transparency=on and .4 or .8,Color=on and Color3.new(1,1,1) or GREEN},expo)
+		end
+		local function release()
+			if not active then return end
+			active=nil scroll.ScrollingEnabled=true
+			held(false) save(opts.flag,obj.value) fire(false)
+		end
+		hit.InputBegan:Connect(function(i)
+			if not active and isPress(i) then active=i scroll.ScrollingEnabled=false held(true) fromInput(i) end
+		end)
+		hit.MouseEnter:Connect(function() tween(track,.45,{BackgroundColor3=hex("#32323C")},expo) end)
+		hit.MouseLeave:Connect(function() tween(track,.45,{BackgroundColor3=hex("#26262E")},expo) end)
+		connect(UIS.InputChanged,function(i)
+			if active and (i==active or (active.UserInputType==Enum.UserInputType.MouseButton1 and i.UserInputType==Enum.UserInputType.MouseMovement)) then fromInput(i) end
+		end)
+		connect(UIS.InputEnded,function(i) if active and i==active then release() end end)
+		connect(UIS.WindowFocusReleased,release)
+		function obj:Set(v,skipCallback)
+			show(snap(v),.45,expo)
+			if not skipCallback then save(opts.flag,obj.value) fire(false) end
+		end
+		show(snap(load(opts.flag,opts.value or min)),.45,expo)
+		return obj
+	end
+	-- Dropdown: desain diadaptasi dari Dropdown (c) 2026 Corridon Capital, MPL-2.0 (https://mozilla.org/MPL/2.0/)
+	function tab:CreateDropdown(opts)
+		local name=opts.name or "Dropdown"
+		local multi=opts.multi or opts.multiSelect or false
+		local placeholder=opts.placeholder or "None"
+		local expo=Enum.EasingStyle.Exponential
+		local function dedup(arr)
+			local seen,out={},{}
+			for _,v in ipairs(arr or {}) do v=tostring(v) if not seen[v] then seen[v]=true out[#out+1]=v end end
+			return out
+		end
+		local function normalize(v)
+			if v==nil then return {} end
+			if type(v)~="table" then return {tostring(v)} end
+			local out=dedup(v)
+			if not multi and #out>1 then return {out[1]} end
+			return out
+		end
+		local options=dedup(opts.options)
+		local desired=normalize(load(opts.flag,opts.value))
+		local selected={}
+
+		local c=card(36,name)
+		local tx=14
+		if opts.icon then lucideIcon(c,opts.icon,14,10,16,GREEN).ZIndex=13 tx=36 end
+		local title=label(c,name,tx,0,190-tx,36) title.TextTruncate=Enum.TextTruncate.AtEnd
+		local shown=label(c,"",195,0,214,36,LIGHT,11,Enum.TextXAlignment.Right) shown.TextTransparency=.35 shown.TextTruncate=Enum.TextTruncate.AtEnd
+		local chev=lucideIcon(c,"chevron-up",417,10,16,GRAY) chev.ZIndex=13 chev.Rotation=180
+		local head=make("TextButton",{Text="",Size=UDim2.fromOffset(445,36),BackgroundTransparency=1,ZIndex=16},c)
+
+		local searchBg=box(c,8,40,429,30,hex("#101013"),10) searchBg.ZIndex=12 stroke(searchBg,hex("#2E2E36"))
+		lucideIcon(searchBg,"search",10,8,14,GRAY).ZIndex=13
+		local query=make("TextBox",{Position=UDim2.fromOffset(32,0),Size=UDim2.new(1,-40,1,0),BackgroundTransparency=1,Font=BOLD,TextSize=12,TextColor3=LIGHT,PlaceholderText="Search...",PlaceholderColor3=DIM,Text="",ClearTextOnFocus=false,TextXAlignment=Enum.TextXAlignment.Left,ZIndex=14},searchBg)
+		local listTop=multi and 98 or 74
+		local list=make("ScrollingFrame",{Position=UDim2.fromOffset(8,listTop),Size=UDim2.fromOffset(429,0),BackgroundTransparency=1,BorderSizePixel=0,ScrollBarThickness=3,ScrollBarImageColor3=GREEN,CanvasSize=UDim2.new(),AutomaticCanvasSize=Enum.AutomaticSize.Y,ScrollingDirection=Enum.ScrollingDirection.Y,ZIndex=12},c)
+		make("UIListLayout",{Padding=UDim.new(0,4),SortOrder=Enum.SortOrder.LayoutOrder},list)
+		make("UIPadding",{PaddingTop=UDim.new(0,1),PaddingBottom=UDim.new(0,1),PaddingLeft=UDim.new(0,1)},list)
+		local empty=label(c,"No matches",8,listTop,429,30,DIM,11,Enum.TextXAlignment.Center) empty.Visible=false
+
+		local obj={Frame=c}
+		local open=false
+		local rows={}
+		local function value()
+			if multi then return {table.unpack(selected)} end
+			return selected[1]
+		end
+		local function derive()
+			selected={}
+			for _,v in ipairs(desired) do if table.find(options,v) then selected[#selected+1]=v end end
+			obj.value=value()
+		end
+		local function paint(anim)
+			for _,r in ipairs(rows) do
+				local on=table.find(selected,r.name)~=nil
+				local t=anim and .3 or 0
+				tween(r.frame,t,{BackgroundColor3=on and hex("#0E2E1B") or hex("#23232B")},expo)
+				tween(r.edge,t,{Transparency=on and .35 or 1},expo)
+				tween(r.text,t,{TextTransparency=on and 0 or .3},expo)
+				r.check.Visible=on r.dot.Visible=not on
+			end
+			shown.Text=#selected==0 and placeholder or (#selected==1 and selected[1] or "Various ("..#selected..")")
+		end
+		local function resize()
+			local n=0
+			for _,r in ipairs(rows) do if r.frame.Visible then n=n+1 end end
+			empty.Visible=open and n==0 and query.Text~=""
+			local count=math.min(math.max(n,1),4)
+			local lh=count*30+(count-1)*4+2
+			list.Size=UDim2.fromOffset(429,lh)
+			local height=open and listTop+lh+8 or 36
+			tween(c,.45,{Size=UDim2.fromOffset(445,height)},expo)
+			return height
+		end
+		local function filter()
+			local q=string.lower(query.Text)
+			for _,r in ipairs(rows) do r.frame.Visible=q=="" or string.find(string.lower(r.name),q,1,true)~=nil end
+			resize()
+		end
+		local function changed(skip)
+			obj.value=value()
+			paint(true)
+			if skip then return end
+			save(opts.flag,multi and desired or desired[1])
+			if opts.callback then opts.callback(value()) end
+		end
+		local function setOpen(state)
+			if open==state then return end
+			open=state
+			tween(chev,.6,{Rotation=open and 0 or 180},expo)
+			if not open then query:ReleaseFocus() query.Text="" end
+			local height=resize()
+			if open then
+				-- geser halaman supaya kartu yang terbuka kelihatan penuh
+				local ratio=c.AbsoluteSize.Y/math.max(c.Size.Y.Offset,1)
+				if ratio<=0 then return end
+				local top=(c.AbsolutePosition.Y-scroll.AbsolutePosition.Y)/ratio+scroll.CanvasPosition.Y
+				local overflow=top+height-(scroll.CanvasPosition.Y+scroll.AbsoluteWindowSize.Y/ratio)
+				if overflow>0 then
+					task.delay(.2,function() tween(scroll,.4,{CanvasPosition=Vector2.new(0,math.min(scroll.CanvasPosition.Y+overflow+8,top))}) end)
+				end
+			end
+		end
+		local function build()
+			for _,r in ipairs(rows) do r.frame:Destroy() end
+			rows={}
+			for i,item in ipairs(options) do
+				local f=make("TextButton",{Text="",AutoButtonColor=false,Size=UDim2.fromOffset(421,30),BackgroundColor3=hex("#23232B"),BorderSizePixel=0,LayoutOrder=i,ZIndex=13},list)
+				round(f,8)
+				local edge=stroke(f,GREEN,1) edge.Transparency=1
+				local check=lucideIcon(f,"check",10,7,16,GREEN) check.ZIndex=14
+				local dot=box(f,16,13,4,4,DIM,2) dot.ZIndex=14
+				local t=label(f,item,34,0,380,30,LIGHT,12) t.ZIndex=14 t.TextTruncate=Enum.TextTruncate.AtEnd
+				rows[#rows+1]={name=item,frame=f,edge=edge,check=check,dot=dot,text=t}
+				f.Activated:Connect(function()
+					if not open then return end
+					local at=table.find(selected,item)
+					if multi then
+						if at then table.remove(selected,at) else selected[#selected+1]=item end
+						desired={table.unpack(selected)}
+						changed()
+					else
+						if not at then selected={item} desired={item} changed() end
+						task.delay(.1,setOpen,false)
+					end
+				end)
+			end
+			paint(false)
+			filter()
+		end
+		if multi then
+			local function action(str,x,apply)
+				local b=make("TextButton",{Text=str,Position=UDim2.fromOffset(x,74),Size=UDim2.fromOffset(70,20),BackgroundTransparency=1,Font=BOLD,TextSize=11,TextColor3=GREEN,TextXAlignment=Enum.TextXAlignment.Left,ZIndex=14},c)
+				b.Activated:Connect(function()
+					for _,r in ipairs(rows) do
+						if r.frame.Visible then apply(r.name,table.find(selected,r.name)) end
+					end
+					desired={table.unpack(selected)}
+					changed()
+				end)
+			end
+			action("Select all",14,function(item,at) if not at then selected[#selected+1]=item end end)
+			action("Clear",92,function(_,at) if at then table.remove(selected,at) end end)
+		end
+
+		function obj:Set(v,skip) desired=normalize(v) derive() changed(skip) end
+		function obj:Refresh(list_) options=dedup(list_) derive() build() end
+		function obj:Add(item) item=tostring(item) if not table.find(options,item) then options[#options+1]=item derive() build() end end
+		function obj:Remove(item)
+			local at=table.find(options,tostring(item))
+			if at then table.remove(options,at) derive() build() end
+		end
+
+		head.Activated:Connect(function() setOpen(not open) end)
+		query:GetPropertyChangedSignal("Text"):Connect(filter)
+		connect(UIS.InputBegan,function(i)
+			if not open or not isPress(i) then return end
+			local a,z,q=c.AbsolutePosition,c.AbsoluteSize,i.Position
+			if q.X<a.X or q.X>a.X+z.X or q.Y<a.Y or q.Y>a.Y+z.Y then setOpen(false) end
+		end)
+		derive()
+		build()
+		return obj
+	end
+	function tab:CreateInput(opts)
+		local name=opts.name or "Input"
+		local numeric=opts.numeric or opts.min~=nil or opts.max~=nil
+		local placeholder=opts.placeholder or "Type..."
+		local c=card(36,name)
+		label(c,name,14,0,190,36)
+		local field=make("Frame",{AnchorPoint=Vector2.new(1,0),Position=UDim2.fromOffset(438,4),Size=UDim2.fromOffset(85,28),BackgroundColor3=hex("#101013"),BorderSizePixel=0,ZIndex=13},c)
+		round(field,14)
+		local edge=stroke(field,Color3.new(1,1,1)) edge.Transparency=.85
+		local tb=make("TextBox",{Position=UDim2.fromOffset(8,0),Size=UDim2.new(1,-16,1,0),BackgroundTransparency=1,Font=BOLD,TextSize=12,TextColor3=LIGHT,TextTransparency=.35,PlaceholderText=placeholder,PlaceholderColor3=DIM,Text="",ClearTextOnFocus=opts.clearOnFocus or false,ClipsDescendants=true,TextTruncate=Enum.TextTruncate.AtEnd,ZIndex=14},field)
+		local problem=label(c,"",14,34,417,16,hex("#FF6B70"),10)
+		local obj={Frame=c,value=tostring(load(opts.flag,opts.value or ""))}
+		local function size()
+			local str=tb.Text~="" and tb.Text or placeholder
+			tween(field,.25,{Size=UDim2.fromOffset(math.clamp((utf8.len(str) or #str)*8+30,70,220),28)})
+		end
+		local function showError(msg)
+			problem.Text=msg or ""
+			tween(c,.25,{Size=UDim2.fromOffset(445,msg and 54 or 36)})
+		end
+		local function flash(color)
+			edge.Color=color edge.Transparency=0
+			tween(edge,.9,{Color=Color3.new(1,1,1),Transparency=.85})
+		end
+		local function check(str)
+			if numeric then
+				local n=tonumber(str)
+				if not n or n~=n or math.abs(n)==math.huge then return nil,"Enter a number." end
+				if opts.min and n<opts.min then return nil,"Minimum value is "..opts.min.."." end
+				if opts.max and n>opts.max then return nil,"Maximum value is "..opts.max.."." end
+				str=tostring(n)
+			end
+			if opts.maxLength and (utf8.len(str) or #str)>opts.maxLength then return nil,"Maximum length is "..opts.maxLength.."." end
+			if opts.pattern then
+				local ok,match=pcall(string.find,str,opts.pattern)
+				if not ok or not match then return nil,"Invalid format." end
+			end
+			if opts.validate then
+				local ok,accepted,reason=pcall(opts.validate,str)
+				if not ok or accepted~=true then return nil,type(reason)=="string" and reason or "Invalid value." end
+			end
+			return str
+		end
+		local function commit(str,silent)
+			local good,reason=check(tostring(str))
+			if not good then
+				tb.Text=obj.value
+				if not silent then showError(reason) flash(hex("#FF5A5F")) end
+				return false,reason
+			end
+			showError(nil)
+			local changed=good~=obj.value
+			obj.value=good tb.Text=good
+			if not silent then
+				save(opts.flag,good)
+				if opts.callback then opts.callback(good) end
+				if changed then flash(GREEN) end
+			end
+			return true
+		end
+		tb.Text=obj.value
+		tb:GetPropertyChangedSignal("Text"):Connect(size)
+		tb.Focused:Connect(function() showError(nil) tween(tb,.15,{TextTransparency=0}) end)
+		tb.FocusLost:Connect(function()
+			tween(tb,.15,{TextTransparency=.35})
+			if opts.clearOnFocus and tb.Text=="" then tb.Text=obj.value return end
+			if tb.Text~=obj.value then commit(tb.Text) end
+		end)
+		function obj.Get() return obj.value end
+		function obj.Set(a,b,skip) local v=b if type(a)~="table" then v,skip=a,b end return commit(v,skip) end
+		size()
+		return obj
+	end
+	-- Keybind: desain diadaptasi dari Keybind (c) 2026 Corridon Capital, MPL-2.0 (https://mozilla.org/MPL/2.0/)
+	function tab:CreateKeybind(opts)
+		local name=opts.name or "Keybind"
+		local mouse={MouseButton2="MB2",MouseButton3="MB3"}
+		local function coerce(v)
+			if typeof(v)=="EnumItem" then v=v.Name end
+			if mouse[v] then return v end
+			local ok,key=pcall(function() return Enum.KeyCode[v] end)
+			if ok and key then return key.Name end
+			return "Unknown"
+		end
+		local function display(v) return v=="Unknown" and "None" or mouse[v] or v end
+
+		local c=card(36,name)
+		label(c,name,14,0,230,36)
+		local pill=make("TextButton",{Text="",AutoButtonColor=false,AnchorPoint=Vector2.new(1,0),Position=UDim2.fromOffset(438,4),Size=UDim2.fromOffset(40,28),BackgroundColor3=hex("#2E2E33"),BorderSizePixel=0,ZIndex=13},c)
+		round(pill,14)
+		local edge=stroke(pill,Color3.new(1,1,1),1) edge.Transparency=.85
+		local keyText=label(pill,"",0,0,40,28,LIGHT,12,Enum.TextXAlignment.Center) keyText.Size=UDim2.fromScale(1,1) keyText.ZIndex=14
+
+		local obj={Frame=c,name=name,key=coerce(load(opts.flag,opts.value or "Unknown"))}
+		keybinds[#keybinds+1]=obj
+		local recording=false
+		local function relabel()
+			local str=recording and "Recording..." or display(obj.key)
+			keyText.Text=str
+			keyText.TextTransparency=recording and 0 or .35
+			tween(pill,.25,{Size=UDim2.fromOffset(math.clamp(#str*8+28,40,200),28)})
+		end
+		local function flash(color)
+			edge.Color=color edge.Transparency=0
+			tween(edge,.9,{Color=Color3.new(1,1,1),Transparency=.85})
+		end
+		local function stop()
+			recording=false
+			-- dilepas di frame berikutnya, supaya tombol yang sama tidak ikut memicu keybind lain
+			task.defer(function() if window.recording==obj then window.recording=nil end end)
+			relabel()
+		end
+		local function bind(key)
+			obj.key=key stop() save(opts.flag,key) flash(GREEN)
+			if opts.onChanged then opts.onChanged(key) end
+		end
+		obj.stop=stop
+		function obj.Get() return obj.key end
+		function obj.Set(a,b) local v=b if type(a)~="table" then v=a end obj.key=coerce(v) save(opts.flag,obj.key) if recording then stop() else relabel() end end
+
+		pill.Activated:Connect(function()
+			if recording then stop() return end
+			if window.recording and window.recording~=obj then window.recording.stop() end
+			recording=true window.recording=obj relabel()
+		end)
+		local press
+		connect(UIS.InputBegan,function(i,processed)
+			if processed then return end
+			local key
+			if i.UserInputType==Enum.UserInputType.Keyboard then key=i.KeyCode.Name
+			elseif mouse[i.UserInputType.Name] then key=i.UserInputType.Name end
+			if not key then return end
+			if recording then
+				if key=="Escape" then stop()
+				elseif key=="Backspace" then bind("Unknown")
+				else
+					for _,other in ipairs(keybinds) do
+						if other~=obj and other.key==key then
+							window:Notify({title="Keybind unavailable",content=display(key).." is bound to "..other.name})
+							stop() flash(hex("#FF5A5F")) return
+						end
+					end
+					bind(key)
+				end
+			elseif not window.recording and key==obj.key and opts.callback then
+				if opts.hold then
+					local this={input=i} press=this
+					task.delay(opts.holdThreshold or .2,function()
+						if press==this then this.fired=true opts.callback(true) end
+					end)
+				else
+					opts.callback(obj.key)
+				end
+			end
+		end)
+		connect(UIS.InputEnded,function(i)
+			if press and (i==press.input or (i.KeyCode~=Enum.KeyCode.Unknown and i.KeyCode==press.input.KeyCode)) then
+				local fired=press.fired press=nil
+				if fired then opts.callback(false) end
+			end
+		end)
+		relabel()
+		return obj
+	end
+	function tab:CreateStat(opts)
+		local c=card(48,opts.name or "Stat")
+		label(c,string.upper(opts.name or "Stat"),16,6,300,14,GRAY,10)
+		local val=label(c,"",16,22,400,22,LIGHT,18)
+		local obj={Frame=c}
+		function obj:Set(v) obj.value=v val.Text=(opts.prefix or "")..tostring(v)..(opts.suffix or "") end
+		obj:Set(opts.value or 0)
+		return obj
+	end
+	function tab:CreateProgress(opts)
+		local range=opts.range or {0,100}
+		local c=card(46,opts.name or "Progress")
+		label(c,opts.name or "Progress",14,6,300,18)
+		local pct=label(c,"",345,6,86,18,GREEN,12,Enum.TextXAlignment.Right)
+		local track=box(c,16,31,413,6,hex("#2E2E33"),3) track.ZIndex=12
+		local fill=box(track,0,0,0,6,GREEN,3) fill.ZIndex=13
+		local obj={Frame=c}
+		function obj:Set(v)
+			obj.value=math.clamp(v,range[1],range[2])
+			local a=(obj.value-range[1])/(range[2]-range[1])
+			pct.Text=math.floor(a*100).."%"
+			tween(fill,.45,{Size=UDim2.fromOffset(math.floor(413*a),6)})
+		end
+		obj:Set(opts.value or range[1])
+		return obj
+	end
+	function tab:CreateColorPicker(opts)
+		local name=opts.name or "Color Picker"
+		local named={black="000000",white="ffffff",red="ff0000",green="00ff00",blue="0000ff",yellow="ffff00",cyan="00ffff",magenta="ff00ff",orange="ffa500",purple="800080",pink="ff69b4",gray="808080"}
+		local function parse(input)
+			if typeof(input)=="Color3" then return input end
+			if type(input)~="string" then return nil end
+			local str=string.lower(input):gsub("%s","")
+			str=named[str] or str
+			local h=str:match("^#?(%x%x%x%x%x%x)$")
+			if h then return Color3.fromHex(h) end
+			local r,g,b=str:match("(%d+),(%d+),(%d+)")
+			if r then return Color3.fromRGB(math.min(tonumber(r),255),math.min(tonumber(g),255),math.min(tonumber(b),255)) end
+			return nil
+		end
+		local color=parse(opts.color or opts.value) or Color3.new(1,1,1)
+		local alpha=math.clamp(tonumber(opts.alpha) or 1,0,1)
+		local saved=load(opts.flag,nil)
+		if type(saved)=="string" and #saved==8 then
+			color=parse(saved:sub(1,6)) or color
+			alpha=(tonumber(saved:sub(7,8),16) or 255)/255
+		end
+		local hue,sat,val=color:ToHSV()
+
+		local c=card(36,name)
+		label(c,name,14,0,230,36)
+		local preview=box(c,391,7,40,22,color,8) preview.ZIndex=13
+		local head=make("TextButton",{Text="",Size=UDim2.fromOffset(445,36),BackgroundTransparency=1,ZIndex=17},c)
+
+		local map=box(c,14,44,150,120,Color3.fromHSV(hue,1,1),8) map.ZIndex=12
+		local satLayer=box(map,0,0,150,120,Color3.new(1,1,1),8) satLayer.ZIndex=13
+		gradient(satLayer,0,{ColorSequenceKeypoint.new(0,Color3.new(1,1,1)),ColorSequenceKeypoint.new(1,Color3.new(1,1,1))}).Transparency=NumberSequence.new(0,1)
+		local valLayer=box(map,0,0,150,120,Color3.new(0,0,0),8) valLayer.ZIndex=14
+		make("UIGradient",{Rotation=90,Transparency=NumberSequence.new(1,0)},valLayer)
+		local cursor=box(map,0,0,12,12,color,6) cursor.AnchorPoint=Vector2.new(.5,.5) cursor.ZIndex=15 stroke(cursor,Color3.new(1,1,1),2)
+		local mapHit=make("TextButton",{Text="",Size=UDim2.fromScale(1,1),BackgroundTransparency=1,ZIndex=16},map)
+
+		local function bar(x,stops)
+			local b=box(c,x,44,10,120,Color3.new(1,1,1),5) b.ZIndex=12
+			local g=stops and gradient(b,90,stops)
+			local h=box(b,5,0,18,8,Color3.new(1,1,1),4) h.AnchorPoint=Vector2.new(.5,.5) h.ZIndex=15 stroke(h,Color3.new(1,1,1),2)
+			local hit=make("TextButton",{Text="",Position=UDim2.fromOffset(-8,-4),Size=UDim2.fromOffset(26,128),BackgroundTransparency=1,ZIndex=16},b)
+			return b,h,hit,g
+		end
+		local wheel={}
+		for i=0,6 do wheel[i+1]=ColorSequenceKeypoint.new(i/6,Color3.fromHSV(i==6 and 0 or i/6,1,1)) end
+		local hueBar,hueHandle,hueHit=bar(178,wheel)
+		local alphaBar,alphaHandle,alphaHit=bar(208)
+		make("UIGradient",{Rotation=90,Transparency=NumberSequence.new(0,1)},alphaBar)
+
+		local swatch=box(c,234,44,197,78,color,8) swatch.ZIndex=12
+		local invisible=label(swatch,"Invisible",0,0,197,78,LIGHT,12,Enum.TextXAlignment.Center)
+		local function field(x,w)
+			local f=box(c,x,134,w,30,hex("#101013"),8) f.ZIndex=12 stroke(f,hex("#34343E"))
+			return make("TextBox",{Size=UDim2.fromScale(1,1),BackgroundTransparency=1,Font=BOLD,TextSize=12,TextColor3=LIGHT,Text="",ClearTextOnFocus=false,ZIndex=14},f)
+		end
+		local hexInput=field(234,129)
+		local alphaInput=field(369,62)
+
+		local obj={Frame=c}
+		local function render()
+			color=Color3.fromHSV(hue,sat,val)
+			obj.value,obj.alpha=color,alpha
+			local pure=Color3.fromHSV(hue,1,1)
+			map.BackgroundColor3=pure
+			cursor.Position=UDim2.fromScale(sat,1-val) cursor.BackgroundColor3=color
+			hueHandle.Position=UDim2.new(.5,0,hue,0) hueHandle.BackgroundColor3=pure
+			alphaHandle.Position=UDim2.new(.5,0,1-alpha,0) alphaHandle.BackgroundColor3=color
+			alphaBar.BackgroundColor3=color
+			preview.BackgroundColor3=color preview.BackgroundTransparency=1-alpha
+			swatch.BackgroundColor3=color swatch.BackgroundTransparency=1-alpha
+			invisible.Visible=alpha<.05
+			if not hexInput:IsFocused() then hexInput.Text="#"..string.upper(color:ToHex()) end
+			if not alphaInput:IsFocused() then alphaInput.Text=math.floor(alpha*100+.5).."%" end
+		end
+		local function persist() save(opts.flag,color:ToHex()..string.format("%02x",math.floor(alpha*255+.5))) end
+		local function fire() if opts.callback then opts.callback(color,alpha) end end
+
+		local open,active,region=false,nil,nil
+		local function setOpen(v)
+			open=v
+			tween(c,.5,{Size=UDim2.fromOffset(445,open and 176 or 36)},Enum.EasingStyle.Exponential)
+		end
+		local function pump(i)
+			local target=region=="sat" and map or (region=="hue" and hueBar or alphaBar)
+			local at,size=target.AbsolutePosition,target.AbsoluteSize
+			if size.X<=0 or size.Y<=0 then return end
+			local x=math.clamp((i.Position.X-at.X)/size.X,0,1)
+			local y=math.clamp((i.Position.Y-at.Y)/size.Y,0,1)
+			if region=="sat" then sat,val=x,1-y elseif region=="hue" then hue=y else alpha=1-y end
+			render() fire()
+		end
+		for key,hit in pairs({sat=mapHit,hue=hueHit,alpha=alphaHit}) do
+			hit.InputBegan:Connect(function(i)
+				if open and not active and isPress(i) then active,region=i,key scroll.ScrollingEnabled=false pump(i) end
+			end)
+		end
+		connect(UIS.InputChanged,function(i)
+			if active and (i==active or (active.UserInputType==Enum.UserInputType.MouseButton1 and i.UserInputType==Enum.UserInputType.MouseMovement)) then pump(i) end
+		end)
+		connect(UIS.InputEnded,function(i)
+			if active and i==active then active=nil scroll.ScrollingEnabled=true persist() end
+		end)
+		function obj.Set(a,b,skip)
+			local v=b if type(a)~="table" then v,skip=a,b end
+			local new=parse(v) if not new then return end
+			hue,sat,val=new:ToHSV() render()
+			if not skip then persist() fire() end
+		end
+		function obj.SetAlpha(a,b)
+			local v=type(a)=="table" and b or a
+			alpha=math.clamp(tonumber(v) or alpha,0,1) render() persist() fire()
+		end
+		hexInput.FocusLost:Connect(function() if parse(hexInput.Text) then obj:Set(hexInput.Text) else render() end end)
+		alphaInput.FocusLost:Connect(function()
+			local n=tonumber((alphaInput.Text:gsub("[^%d%.]","")))
+			if n then obj:SetAlpha(n/100) else render() end
+		end)
+		head.Activated:Connect(function() setOpen(not open) end)
+		render()
+		return obj
+	end
+
+	function tab:CreateConsole(opts)
+		local name=opts.name
+		local height=math.max(opts.height or 100,48)
+		local top=name and 28 or 8
+		local maxLines=math.max(opts.maxLines or 200,1)
+		local c=card(height+top+8,name)
+		if name then label(c,name,14,4,417,22,LIGHT,12) end
+		local panelBox=box(c,8,top,429,height,hex("#060608"),8) panelBox.ZIndex=12 panelBox.ClipsDescendants=true stroke(panelBox,hex("#26262E"))
+		local view=make("ScrollingFrame",{Position=UDim2.fromOffset(10,8),Size=UDim2.new(1,-20,1,-16),BackgroundTransparency=1,BorderSizePixel=0,ScrollBarThickness=0,CanvasSize=UDim2.new(),AutomaticCanvasSize=Enum.AutomaticSize.Y,ScrollingDirection=Enum.ScrollingDirection.Y,ZIndex=13},panelBox)
+		local layout=make("UIListLayout",{SortOrder=Enum.SortOrder.LayoutOrder},view)
+		local obj={Frame=c}
+		local lines,rows,count={},{},0
+		local function push(str)
+			count=count+1
+			lines[#lines+1]=str
+			rows[#rows+1]=make("TextLabel",{Text=str=="" and " " or str,Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,BackgroundTransparency=1,Font=Enum.Font.Code,TextSize=11,TextColor3=LIGHT,TextXAlignment=Enum.TextXAlignment.Left,TextWrapped=true,LayoutOrder=count,ZIndex=14},view)
+			if #lines>maxLines then table.remove(lines,1) table.remove(rows,1):Destroy() end
+		end
+		layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+			if opts.follow~=false then view.CanvasPosition=Vector2.new(0,view.AbsoluteCanvasSize.Y) end
+		end)
+		function obj.Append(a,b) local v=type(a)=="table" and b or a for part in string.gmatch(tostring(v).."\n","([^\n]*)\n") do push(part) end end
+		function obj.Clear() for _,r in ipairs(rows) do r:Destroy() end table.clear(rows) table.clear(lines) end
+		function obj.Set(a,b) local v=type(a)=="table" and b or a obj.Clear() if v~="" then obj.Append(v) end end
+		function obj.Get() return table.concat(lines,"\n") end
+		function obj.Copy() return (pcall(setclipboard,obj.Get())) end
+		function obj.SetHeight(a,b)
+			height=math.max(tonumber(type(a)=="table" and b or a) or 100,48)
+			panelBox.Size=UDim2.fromOffset(429,height) c.Size=UDim2.fromOffset(445,height+top+8)
+		end
+		if opts.text and opts.text~="" then obj.Append(opts.text) end
+		return obj
+	end
+
+	-- Group: beberapa komponen berdampingan (button, toggle, stat, slider)
+	function tab:CreateGroup(opts)
+		local cols=math.clamp(opts and opts.columns or 2,1,3)
+		local w=math.floor((445-(cols-1)*5)/cols)
+		order=order+1
+		local row=make("Frame",{Size=UDim2.fromOffset(445,0),AutomaticSize=Enum.AutomaticSize.Y,BackgroundTransparency=1,LayoutOrder=order,ZIndex=11},scroll)
+		make("UIListLayout",{FillDirection=Enum.FillDirection.Horizontal,Wraps=true,Padding=UDim.new(0,5),SortOrder=Enum.SortOrder.LayoutOrder},row)
+		local n=0
+		local function cell(h,title)
+			n=n+1
+			local c=make("Frame",{Size=UDim2.fromOffset(w,h),BackgroundColor3=CARD2,BackgroundTransparency=.45,BorderSizePixel=0,ClipsDescendants=true,LayoutOrder=n,ZIndex=11},row)
+			round(c,12)
+			features[#features+1]={title,pageName,pageName}
+			return c
+		end
+		local group={Frame=row}
+		function group:CreateButton(o)
+			local name=o.name or "Button"
+			return pressButton(cell(36,name),name,o.icon,w,o.callback)
+		end
+		function group:CreateToggle(o)
+			local name=o.name or "Toggle"
+			n=n+1
+			features[#features+1]={name,pageName,pageName}
+			local default=load(o.flag,o.value or false)
+			local t=createToggle(row,0,0,w,36,name,o.icon,default,function(v) save(o.flag,v) if o.callback then o.callback(v) end end)
+			t.Frame.LayoutOrder=n
+			if default and o.callback then task.defer(o.callback,default) end
+			return t
+		end
+		function group:CreateStat(o)
+			local name=o.name or "Stat"
+			local c=cell(48,name)
+			label(c,string.upper(name),14,6,w-28,14,GRAY,10)
+			local v=label(c,"",14,22,w-28,22,LIGHT,18)
+			local obj={Frame=c}
+			function obj:Set(x) obj.value=x v.Text=(o.prefix or "")..tostring(x)..(o.suffix or "") end
+			obj:Set(o.value or 0)
+			return obj
+		end
+		function group:CreateSlider(o)
+			local name=o.name or "Slider"
+			local range=o.range or {0,100}
+			local min,max=range[1],range[2]
+			local step=o.increment or 1
+			local c=cell(48,name)
+			label(c,name,14,5,w-80,16,LIGHT,11)
+			local out=label(c,"",w-64,5,50,16,GREEN,11,Enum.TextXAlignment.Right)
+			local track=box(c,14,31,w-28,6,hex("#26262E"),3) track.ZIndex=12
+			local fill=box(track,0,0,0,6,GREEN,3) fill.ZIndex=13
+			local hit=make("TextButton",{Text="",Position=UDim2.fromOffset(6,21),Size=UDim2.fromOffset(w-12,26),BackgroundTransparency=1,ZIndex=16},c)
+			local obj={Frame=c}
+			local function apply(x)
+				x=math.clamp(min+math.floor((x-min)/step+.5)*step,min,max)
+				obj.value=x out.Text=tostring(x)..(o.suffix or "")
+				tween(fill,.2,{Size=UDim2.new(max>min and (x-min)/(max-min) or 0,0,1,0)})
+			end
+			local active
+			local function from(i)
+				if track.AbsoluteSize.X<=0 then return end
+				local old=obj.value
+				apply(min+(max-min)*math.clamp((i.Position.X-track.AbsolutePosition.X)/track.AbsoluteSize.X,0,1))
+				if old~=obj.value and o.callback then o.callback(obj.value) end
+			end
+			hit.InputBegan:Connect(function(i) if not active and isPress(i) then active=i scroll.ScrollingEnabled=false from(i) end end)
+			connect(UIS.InputChanged,function(i)
+				if active and (i==active or (active.UserInputType==Enum.UserInputType.MouseButton1 and i.UserInputType==Enum.UserInputType.MouseMovement)) then from(i) end
+			end)
+			connect(UIS.InputEnded,function(i) if active and i==active then active=nil scroll.ScrollingEnabled=true save(o.flag,obj.value) end end)
+			function obj:Set(x) apply(x) save(o.flag,obj.value) if o.callback then o.callback(obj.value) end end
+			apply(load(o.flag,o.value or min))
+			return obj
+		end
+		return group
+	end
+	return tab
+end
+
+
+do
+ local RunService=game:GetService("RunService")
+ local Stats=game:GetService("Stats")
+ local SUB=hex("#8E8E96")
+ local MW,MH,OW,OH=156,34,324,112
+ local island=make("TextButton",{Name="Island",Text="",AutoButtonColor=false,AnchorPoint=Vector2.new(.5,0),Position=UDim2.new(.5,0,0,10),Size=UDim2.fromOffset(MW,MH),BackgroundColor3=hex("#101012"),BackgroundTransparency=.08,BorderSizePixel=0,ClipsDescendants=true,ZIndex=40},gui)
+ round(island,17) local corner=island:FindFirstChildOfClass("UICorner")
+ local istroke=stroke(island,hex("#FFFFFF"),1) istroke.Transparency=.88
+ gradient(island,90,{ColorSequenceKeypoint.new(0,hex("#1C1C20")),ColorSequenceKeypoint.new(1,hex("#0A0A0C"))})
+ local isc=make("UIScale",{},island)
+ local mini=make("Frame",{Size=UDim2.fromScale(1,1),BackgroundTransparency=1},island)
+ local bars={}
+ for i=1,4 do bars[i]=box(mini,11+(i-1)*5,13,3,8,GREEN,2) bars[i].AnchorPoint=Vector2.new(0,.5) bars[i].Position=UDim2.fromOffset(11+(i-1)*5,17) end
+ local mFps=text(mini,"",UDim2.fromOffset(36,0),UDim2.fromOffset(58,34),12,GREEN)
+ local mClock=text(mini,"",UDim2.new(1,-60,0,0),UDim2.fromOffset(48,34),12,LIGHT,Enum.TextXAlignment.Right)
+ local full=make("Frame",{Size=UDim2.fromOffset(OW,OH),AnchorPoint=Vector2.new(.5,0),Position=UDim2.fromScale(.5,0),BackgroundTransparency=1,Visible=false},island)
+ local ring=box(full,12,11,36,36,GREEN,18) gradient(ring,45,{ColorSequenceKeypoint.new(0,hex("#7CFFB2")),ColorSequenceKeypoint.new(1,hex("#0E9F5A"))})
+ local av=make("ImageLabel",{Position=UDim2.fromOffset(14,13),Size=UDim2.fromOffset(32,32),BackgroundColor3=hex("#161618"),BorderSizePixel=0,Image="rbxthumb://type=AvatarHeadShot&id="..player.UserId.."&w=100&h=100"},full) round(av,16)
+  local avPre=make("ImageLabel",{Size=UDim2.fromOffset(1,1),BackgroundTransparency=1,ImageTransparency=1,Image=av.Image},mini)
+  task.spawn(function() pcall(function() game:GetService("ContentProvider"):PreloadAsync({av.Image}) end) end)
+ box(full,40,38,9,9,GREEN,5)
+ local nm=text(full,player.DisplayName,UDim2.fromOffset(56,12),UDim2.fromOffset(120,17),13) nm.TextTruncate=Enum.TextTruncate.AtEnd
+ local un=text(full,"@"..player.Name,UDim2.fromOffset(56,31),UDim2.fromOffset(150,14),10,SUB)
+ un.TextTruncate=Enum.TextTruncate.AtEnd
+ local clock=text(full,"",UDim2.fromOffset(224,11),UDim2.fromOffset(88,20),17,LIGHT,Enum.TextXAlignment.Right)
+ local date=text(full,"",UDim2.fromOffset(224,32),UDim2.fromOffset(88,14),10,SUB,Enum.TextXAlignment.Right)
+ fadeLine(full,14,56,OW-28,1)
+ local vals={}
+ local defs={{"FPS",GREEN},{"PING",hex("#4DA3FF")},{"PLAYER",hex("#B07DFF")},{"MAIN",hex("#FFB84D")}}
+ for i,d in ipairs(defs) do
+  local x=14+(i-1)*76
+  if i>1 then fadeLine(full,x-8,68,1,32,true) end
+  vals[i]=text(full,"-",UDim2.fromOffset(x,64),UDim2.fromOffset(66,20),16,d[2])
+  text(full,d[1],UDim2.fromOffset(x,86),UDim2.fromOffset(66,12),8,SUB)
+ end
+
+ local open=false local place
+ for _,d in ipairs(island:GetDescendants()) do if d:IsA("GuiObject") then d.ZIndex=41 end end
+ open=false
+ place=function(x,y)
+  local vp=workspace.CurrentCamera.ViewportSize
+  local half=(open and OW or MW)*isc.Scale/2
+  local h=(open and OH or MH)*isc.Scale
+  x=math.clamp(x,-vp.X/2+half,math.max(vp.X/2-half,-vp.X/2+half))
+  y=math.clamp(y,10,math.max(vp.Y-h,10))
+  island.Position=UDim2.new(.5,x,0,y)
+ end
+ local drag,moved,start,startPos,dragIn=false,false
+ local c1=island.InputBegan:Connect(function(i)
+  if i.UserInputType==Enum.UserInputType.MouseButton1 or i.UserInputType==Enum.UserInputType.Touch then
+   drag,moved,start,startPos,dragIn=true,false,i.Position,island.Position,i
+  end
+ end)
+ local c2=UIS.InputChanged:Connect(function(i)
+  if not drag or i~=dragIn or (i.UserInputType~=Enum.UserInputType.MouseMovement and i.UserInputType~=Enum.UserInputType.Touch) then return end
+  local d=i.Position-start
+  if d.Magnitude>7 then moved=true end
+  if moved then place(startPos.X.Offset+d.X,startPos.Y.Offset+d.Y) end
+ end)
+ local c3=UIS.InputEnded:Connect(function(i)
+  if i==dragIn then drag=false dragIn=nil end
+ end)
+ island.Activated:Connect(function()
+  if moved then return end
+  open=not open
+  isc.Scale=open and math.min(1,(workspace.CurrentCamera.ViewportSize.X-16)/OW) or 1
+  mini.Visible=not open full.Visible=open
+  tween(island,.35,{Size=open and UDim2.fromOffset(OW,OH) or UDim2.fromOffset(MW,MH)})
+  tween(corner,.35,{CornerRadius=UDim.new(0,open and 26 or 17)})
+  place(island.Position.X.Offset,island.Position.Y.Offset)
+ end)
+ local cVp
+ local function hookVp()
+  if cVp then cVp:Disconnect() end
+  local cam=workspace.CurrentCamera if not cam then return end
+  cVp=cam:GetPropertyChangedSignal('ViewportSize'):Connect(function() if open then isc.Scale=math.min(1,(cam.ViewportSize.X-16)/OW) end place(island.Position.X.Offset,island.Position.Y.Offset) end)
+ end
+ hookVp()
+ local cCam=workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(hookVp)
+  local days={"Sun","Mon","Tue","Wed","Thu","Fri","Sat"}
+ local months={"Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"}
+ local frames,last=0,os.clock()
+ local function update(fps)
+  local t=os.date("*t")
+  local jam=string.format("%02d:%02d",t.hour,t.min)
+  local ok,ping=pcall(function() return Stats.Network.ServerStatsItem["Data Ping"]:GetValue() end)
+  local s=math.floor(time())
+  mFps.Text=fps.." FPS" for i,bar in ipairs(bars) do tween(bar,.4,{Size=UDim2.fromOffset(3,math.clamp(fps/12,3,14)*(0.5+((i*37)%10)/14))}) end mClock.Text=jam clock.Text=jam
+  date.Text=string.format("%s, %d %s",days[t.wday],t.day,months[t.month])
+  vals[1].Text=tostring(fps)
+  vals[2].Text=ok and math.floor(ping+.5).." ms" or "?"
+  vals[3].Text=#Players:GetPlayers().."/"..Players.MaxPlayers
+  vals[4].Text=string.format("%02d:%02d:%02d",math.floor(s/3600),math.floor(s/60)%60,s%60)
+ end
+ local c4=RunService.RenderStepped:Connect(function()
+  frames=frames+1
+  local now=os.clock()
+  if now-last>=.5 then
+   update(math.floor(frames/(now-last)+.5))
+   frames,last=0,now
+  end
+ end)
+ gui.Destroying:Connect(function() c1:Disconnect() c2:Disconnect() c3:Disconnect() c4:Disconnect() cCam:Disconnect() if cVp then cVp:Disconnect() end end)
+end
+
+-- KEY SYSTEM
+do
+ local dim=make("Frame",{Size=UDim2.fromScale(1,1),BackgroundColor3=hex("#050506"),BorderSizePixel=0,Active=true,ZIndex=60},main)
+ round(dim,14)
+ local bg=make("ImageLabel",{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.new(1,-165,0,216),Size=UDim2.fromOffset(230,230),BackgroundTransparency=1,Image=LOGO,ScaleType=Enum.ScaleType.Fit,ImageTransparency=0,ZIndex=61},dim)
+ round(bg,28)
+ local fade=make("Frame",{AnchorPoint=Vector2.new(1,0),Position=UDim2.new(1,0,0,41),Size=UDim2.fromOffset(330,351),BackgroundColor3=hex("#050506"),BorderSizePixel=0,ZIndex=62},dim)
+ round(fade,14)
+ make("UIGradient",{Rotation=0,Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,0),NumberSequenceKeypoint.new(.45,.15),NumberSequenceKeypoint.new(1,1)})},fade)
+ -- header
+ local kLogoBg=box(dim,10,6,28,28,CARD,8) kLogoBg.ZIndex=63 grad(kLogoBg) stroke(kLogoBg,hex("#3F3F46"),1.5)
+ local kLogo=make("ImageLabel",{Size=UDim2.fromScale(1,1),BackgroundTransparency=1,Image=LOGO,ScaleType=Enum.ScaleType.Crop,ZIndex=64},kLogoBg) round(kLogo,8)
+ local kTitle=text(dim,"X Y R O",UDim2.fromOffset(46,0),UDim2.fromOffset(120,40),15) kTitle.ZIndex=63
+ local kPill=box(dim,0,8,230,24,CARD,12) kPill.AnchorPoint=Vector2.new(.5,0) kPill.Position=UDim2.new(.5,0,0,8) kPill.ZIndex=63 stroke(kPill)
+ local kPillTx=text(kPill,"Key System",UDim2.fromOffset(0,0),UDim2.fromScale(1,1),12,LIGHT,Enum.TextXAlignment.Center) kPillTx.ZIndex=64
+ fadeLine(dim,14,40,632,1,false).ZIndex=63
+ local kClose=make("TextButton",{Text="",Position=UDim2.new(1,-34,0,5),Size=UDim2.fromOffset(30,30),BackgroundColor3=CARD2,BackgroundTransparency=1,AutoButtonColor=false,BorderSizePixel=0,ZIndex=65},dim)
+ round(kClose,8) lucideIcon(kClose,"x",7,7,16,GRAY).ZIndex=66
+ kClose.MouseEnter:Connect(function() tween(kClose,.2,{BackgroundColor3=hex("#BE2D37"),BackgroundTransparency=0}) end)
+ kClose.MouseLeave:Connect(function() tween(kClose,.25,{BackgroundTransparency=1}) end)
+ kClose.Activated:Connect(function() gui:Destroy() end)
+ -- isi kiri
+ local welcome=text(dim,"Welcome, "..player.DisplayName,UDim2.fromOffset(24,58),UDim2.fromOffset(320,30),22) welcome.ZIndex=63
+ local sub=text(dim,"Enter your key to unlock XYRO.",UDim2.fromOffset(24,88),UDim2.fromOffset(320,20),12,GRAY) sub.ZIndex=63 sub.Font=Enum.Font.GothamMedium
+ local inputBg=box(dim,24,118,312,44,hex("#101013"),10) inputBg.ZIndex=63 local inputStroke=stroke(inputBg)
+ lucideIcon(inputBg,"key-round",14,14,16,GRAY).ZIndex=64
+ local keyBox=make("TextBox",{Position=UDim2.fromOffset(40,0),Size=UDim2.new(1,-52,1,0),BackgroundTransparency=1,Font=BOLD,TextSize=13,TextColor3=LIGHT,PlaceholderText="Paste your key...",PlaceholderColor3=DIM,Text="",ClearTextOnFocus=false,TextXAlignment=Enum.TextXAlignment.Left,ZIndex=64},inputBg)
+ keyBox.Focused:Connect(function() tween(inputStroke,.3,{Color=hex("#55555C")}) end)
+ keyBox.FocusLost:Connect(function() tween(inputStroke,.3,{Color=BORDER}) end)
+ local function keyBtn(x,w,label,icon,white)
+  local b=make("TextButton",{Text="",Position=UDim2.fromOffset(x,174),Size=UDim2.fromOffset(w,42),BackgroundColor3=white and hex("#F5F5F8") or hex("#141418"),AutoButtonColor=false,BorderSizePixel=0,ZIndex=63},dim)
+  round(b,10) if not white then stroke(b) end
+  local ic=lucideIcon(b,icon,0,13,16,white and hex("#0B0B0D") or LIGHT) ic.ZIndex=64
+  local tx=text(b,label,UDim2.fromOffset(0,0),UDim2.fromScale(1,1),13,white and hex("#0B0B0D") or LIGHT,Enum.TextXAlignment.Center) tx.ZIndex=64
+  ic.Position=UDim2.new(.5,-(tx.TextBounds.X/2)-22,0,13)
+  local bsc=make("UIScale",{Scale=1},b)
+  b.MouseButton1Down:Connect(function() tween(bsc,.1,{Scale=.96}) end)
+  b.MouseButton1Up:Connect(function() tween(bsc,.15,{Scale=1}) end)
+  b.MouseLeave:Connect(function() tween(bsc,.15,{Scale=1}) end)
+  return b,tx
+ end
+ local getBtn=keyBtn(24,150,"Get Key","link-2",false)
+ local checkBtn,checkTx=keyBtn(186,150,"Check Key","check",true)
+ local chanBtn=make("TextButton",{Text="",Position=UDim2.fromOffset(24,228),Size=UDim2.fromOffset(312,42),BackgroundColor3=hex("#141418"),AutoButtonColor=false,BorderSizePixel=0,ZIndex=63},dim)
+ round(chanBtn,10) stroke(chanBtn)
+ lucideIcon(chanBtn,"megaphone",118,13,16,LIGHT).ZIndex=64
+ local chanTx=text(chanBtn,"Channel",UDim2.fromOffset(0,0),UDim2.fromScale(1,1),13,LIGHT,Enum.TextXAlignment.Center) chanTx.ZIndex=64
+ chanTx.Position=UDim2.fromOffset(14,0)
+ local status=text(dim,"",UDim2.fromOffset(24,278),UDim2.fromOffset(312,18),11,GREEN) status.ZIndex=63
+ getBtn.Activated:Connect(function()
+  keyBox.Text="1234"
+  status.TextColor3=GREEN status.Text="Key received. Press Check Key."
+  tween(inputStroke,.25,{Color=GREEN})
+  task.delay(.8,function() tween(inputStroke,.3,{Color=BORDER}) end)
+ end)
+ chanBtn.Activated:Connect(function()
+  pcall(function() setclipboard("https://whatsapp.com/channel/0029VbEcLr02f3ELkLSsw80s") end)
+  status.TextColor3=GREEN status.Text="Channel link copied."
+ end)
+ local function tryUnlock()
+  if keyBox.Text=="1234" then
+   checkTx.Text="Unlocked"
+   status.TextColor3=GREEN status.Text="Welcome to XYRO."
+   task.delay(.45,function()
+    tween(dim,.4,{BackgroundTransparency=1})
+    for _,d in ipairs(dim:GetDescendants()) do
+     if d:IsA("GuiObject") then
+      local props={}
+      if d:IsA("TextLabel") or d:IsA("TextBox") or d:IsA("TextButton") then props.TextTransparency=1 end
+      if d:IsA("ImageLabel") or d:IsA("ImageButton") then props.ImageTransparency=1 end
+      props.BackgroundTransparency=1
+      tween(d,.4,props)
+     elseif d:IsA("UIStroke") then tween(d,.4,{Transparency=1}) end
+    end
+    task.delay(.45,function() dim:Destroy() end)
+   end)
+  else
+   status.TextColor3=hex("#FF6B70") status.Text="Wrong key. Press Get Key."
+   tween(inputStroke,.2,{Color=hex("#E5484D")})
+   local orig=inputBg.Position
+   for i=1,3 do
+    tween(inputBg,.05,{Position=orig+UDim2.fromOffset(6,0)}) task.wait(.05)
+    tween(inputBg,.05,{Position=orig-UDim2.fromOffset(6,0)}) task.wait(.05)
+   end
+   tween(inputBg,.05,{Position=orig})
+   task.delay(.8,function() tween(inputStroke,.3,{Color=BORDER}) end)
+  end
+ end
+ checkBtn.Activated:Connect(tryUnlock)
+ keyBox.FocusLost:Connect(function(enter) if enter then tryUnlock() end end)
+ -- user bawah kiri
+ local kAv=make("ImageLabel",{Position=UDim2.fromOffset(24,332),Size=UDim2.fromOffset(36,36),BackgroundColor3=CARD,Image="rbxthumb://type=AvatarHeadShot&id="..player.UserId.."&w=150&h=150",ZIndex=63},dim)
+ round(kAv,18) stroke(kAv)
+ local kDot=box(dim,50,358,10,10,GREEN,5) kDot.ZIndex=64 stroke(kDot,hex("#050506"),2)
+ local kName=text(dim,player.DisplayName,UDim2.fromOffset(70,334),UDim2.fromOffset(140,16),13) kName.ZIndex=63 kName.TextTruncate=Enum.TextTruncate.AtEnd
+ local kUser=text(dim,"@"..player.Name,UDim2.fromOffset(70,352),UDim2.fromOffset(140,14),11,DIM) kUser.ZIndex=63 kUser.TextTruncate=Enum.TextTruncate.AtEnd
+end
+
+-- Notifikasi: desain diadaptasi dari WindUI (Footagesus), warna mengikuti window
+local NPAD,NWIDTH,NRADIUS=6,212,16
+local holder=make("Frame",{AnchorPoint=Vector2.new(1,0),Position=UDim2.new(1,-NPAD,0,62),Size=UDim2.new(0,NWIDTH,1,-70),BackgroundTransparency=1,ZIndex=100},gui)
+make("UIListLayout",{Padding=UDim.new(0,NPAD),SortOrder=Enum.SortOrder.LayoutOrder,HorizontalAlignment=Enum.HorizontalAlignment.Right},holder)
+local holderScale=make("UIScale",{},holder)
+local notifCam
+local function fitHolder()
+	local cam=workspace.CurrentCamera if not cam then return end
+	holderScale.Scale=math.clamp(math.min(cam.ViewportSize.X/900,cam.ViewportSize.Y/500),.7,1)
+end
+local function hookHolder()
+	if notifCam then notifCam:Disconnect() end
+	local cam=workspace.CurrentCamera if not cam then return end
+	notifCam=cam:GetPropertyChangedSignal("ViewportSize"):Connect(fitHolder)
+	fitHolder()
+end
+hookHolder()
+local notifCamChanged=workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(hookHolder)
+gui.Destroying:Connect(function() notifCamChanged:Disconnect() if notifCam then notifCam:Disconnect() end end)
+local notifOrder=0
+-- PUSAT NOTIFIKASI: lonceng di samping dynamic island
+local history,active={},{}
+local function swing(icon)
+	task.spawn(function()
+		for _,angle in ipairs({28,-24,18,-13,8,-4,0}) do
+			if not icon.Parent then return end
+			tween(icon,.09,{Rotation=angle},Enum.EasingStyle.Sine,Enum.EasingDirection.InOut)
+			task.wait(.09)
+		end
+	end)
+end
+local notifAdd
+do
+	local PW,PH=252,268
+	local island=gui:WaitForChild("Island")
+	local btn=make("TextButton",{Text="",AutoButtonColor=false,Size=UDim2.fromOffset(34,34),BackgroundColor3=hex("#101012"),BackgroundTransparency=.08,BorderSizePixel=0,ZIndex=40},gui)
+	round(btn,17)
+	local bs=stroke(btn,GREEN,1) bs.Transparency=.55
+	local btnScale=make("UIScale",{},btn)
+	local icon=lucideIcon(btn,"bell",17,17,17,GREEN) icon.AnchorPoint=Vector2.new(.5,.5) icon.ZIndex=41
+	local dot=box(btn,23,2,9,9,hex("#FF5A5F"),5) dot.ZIndex=42 dot.Visible=false stroke(dot,hex("#0A0A0C"),2)
+
+	-- CanvasGroup supaya seluruh panel bisa fade saat buka dan tutup
+	local pop=make("CanvasGroup",{AnchorPoint=Vector2.new(1,0),Visible=false,GroupTransparency=1,Size=UDim2.fromOffset(PW,PH),BackgroundTransparency=1,BorderSizePixel=0,Active=true,ZIndex=90},gui)
+	round(pop,16)
+	local edge=stroke(pop,GREEN,1) edge.Transparency=1
+	local popScale=make("UIScale",{},pop)
+	local bg=make("TextButton",{Text="",AutoButtonColor=false,Size=UDim2.fromScale(1,1),BackgroundColor3=Color3.new(1,1,1),BorderSizePixel=0,ZIndex=91},pop)
+	round(bg,16)
+	gradient(bg,115,{ColorSequenceKeypoint.new(0,hex("#1D1D21")),ColorSequenceKeypoint.new(.35,hex("#0B0B0D")),ColorSequenceKeypoint.new(.7,hex("#040405")),ColorSequenceKeypoint.new(1,hex("#15151A"))})
+
+	local headBox=box(pop,12,11,30,30,hex("#0E2E1B"),9) headBox.ZIndex=2
+	lucideIcon(headBox,"bell",7,7,16,GREEN).ZIndex=3
+	local head=text(pop,"Notifications",UDim2.fromOffset(50,10),UDim2.fromOffset(130,17),13) head.ZIndex=3
+	local subtitle=text(pop,"",UDim2.fromOffset(50,27),UDim2.fromOffset(130,14),10,DIM) subtitle.ZIndex=3 subtitle.Font=Enum.Font.GothamMedium
+	local clear=make("TextButton",{Text="",Position=UDim2.fromOffset(PW-74,14),Size=UDim2.fromOffset(62,24),BackgroundColor3=hex("#1E1E22"),AutoButtonColor=false,BorderSizePixel=0,ZIndex=3},pop)
+	round(clear,12) stroke(clear,hex("#34343E"))
+	local clearScale=make("UIScale",{},clear)
+	lucideIcon(clear,"trash-2",9,6,12,GRAY).ZIndex=4
+	local clearText=text(clear,"Clear",UDim2.fromOffset(26,0),UDim2.fromOffset(32,24),11) clearText.ZIndex=4
+	clear.MouseEnter:Connect(function() tween(clear,.2,{BackgroundColor3=hex("#2A2A32")}) end)
+	clear.MouseLeave:Connect(function() tween(clear,.2,{BackgroundColor3=hex("#1E1E22")}) tween(clearScale,.15,{Scale=1}) end)
+	clear.MouseButton1Down:Connect(function() tween(clearScale,.1,{Scale=.92}) end)
+	clear.MouseButton1Up:Connect(function() tween(clearScale,.15,{Scale=1}) end)
+	fadeLine(pop,10,51,PW-20,1,false).ZIndex=2
+	local list=make("ScrollingFrame",{Position=UDim2.fromOffset(10,60),Size=UDim2.fromOffset(PW-20,PH-70),BackgroundTransparency=1,BorderSizePixel=0,ScrollBarThickness=2,ScrollBarImageColor3=GREEN,CanvasSize=UDim2.new(),AutomaticCanvasSize=Enum.AutomaticSize.Y,ZIndex=2},pop)
+	make("UIListLayout",{Padding=UDim.new(0,6),SortOrder=Enum.SortOrder.LayoutOrder},list)
+
+	local cards={}
+	local function lift()
+		for _,o in ipairs(pop:GetDescendants()) do
+			if o:IsA("GuiObject") and o.ZIndex<90 then o.ZIndex=o.ZIndex+92 end
+		end
+	end
+	local function render(anim)
+		for _,ch in ipairs(list:GetChildren()) do if not ch:IsA("UIListLayout") then ch:Destroy() end end
+		table.clear(cards)
+		subtitle.Text=#history==0 and "All caught up" or #history.." saved"
+		if #history==0 then
+			local e=box(list,0,0,PW-24,PH-80,CARD) e.BackgroundTransparency=1 e.ZIndex=2
+			lucideIcon(e,"bell-off",(PW-24)/2-16,52,32,hex("#3A3A42")).ZIndex=3
+			local t=text(e,"No notifications",UDim2.fromOffset(0,94),UDim2.fromOffset(PW-24,18),11,DIM,Enum.TextXAlignment.Center) t.ZIndex=3
+			lift()
+			return
+		end
+		for i,h in ipairs(history) do
+			local slot=box(list,0,0,PW-24,50,CARD) slot.BackgroundTransparency=1 slot.LayoutOrder=i slot.ZIndex=2
+			local row=box(slot,0,0,PW-24,50,CARD2,10) row.ZIndex=3 stroke(row,hex("#26262C"))
+			box(row,0,13,3,24,GREEN,2).ZIndex=4
+			local ib=box(row,11,11,28,28,hex("#0E2E1B"),8) ib.ZIndex=4
+			lucideIcon(ib,h.icon,7,7,14,GREEN).ZIndex=5
+			local t=text(row,h.title,UDim2.fromOffset(47,8),UDim2.fromOffset(PW-24-47-48,16),12) t.ZIndex=4 t.TextTruncate=Enum.TextTruncate.AtEnd
+			local tm=text(row,h.time,UDim2.fromOffset(PW-24-46,8),UDim2.fromOffset(38,16),9,DIM,Enum.TextXAlignment.Right) tm.ZIndex=4
+			local d=text(row,h.content,UDim2.fromOffset(47,27),UDim2.fromOffset(PW-24-47-(h.count>1 and 42 or 10),15),10,GRAY) d.ZIndex=4 d.TextTruncate=Enum.TextTruncate.AtEnd d.Font=Enum.Font.GothamMedium
+			if h.count>1 then
+				local b=text(row,"+"..(h.count-1),UDim2.fromOffset(PW-24-36,27),UDim2.fromOffset(28,15),10,hex("#0B0B0D"),Enum.TextXAlignment.Center) b.ZIndex=4
+				b.BackgroundTransparency=0 b.BackgroundColor3=GREEN round(b,8)
+			end
+			cards[#cards+1]=row
+			if anim and i<=6 then
+				row.Position=UDim2.fromOffset(PW,0)
+				task.delay(.05+i*.05,function() if row.Parent then tween(row,.4,{Position=UDim2.fromOffset(0,0)},Enum.EasingStyle.Back) end end)
+			end
+		end
+		lift()
+	end
+
+	local fitScale=1
+	-- lonceng dan panel mengikuti posisi island
+	local function follow()
+		local vp=gui.AbsoluteSize
+		local at=island.AbsolutePosition-gui.AbsolutePosition
+		local x=at.X+island.AbsoluteSize.X+8
+		if x+34>vp.X-4 then x=at.X-42 end
+		btn.Position=UDim2.fromOffset(x,at.Y)
+		fitScale=math.min(1,(vp.Y-16)/PH,(vp.X-16)/PW)
+		local w,h=PW*fitScale,PH*fitScale
+		local y=at.Y+math.max(island.AbsoluteSize.Y,34)+8
+		pop.Position=UDim2.fromOffset(math.clamp(x+34,w+8,math.max(w+8,vp.X-8)),math.clamp(y,8,math.max(8,vp.Y-h-8)))
+	end
+	island:GetPropertyChangedSignal("AbsolutePosition"):Connect(follow)
+	island:GetPropertyChangedSignal("AbsoluteSize"):Connect(follow)
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(follow)
+	task.defer(follow)
+
+	local isOpen,gen=false,0
+	local function setOpen(open)
+		if open==isOpen then return end
+		isOpen=open gen=gen+1
+		local g=gen
+		tween(btn,.2,{BackgroundColor3=open and hex("#0E2E1B") or hex("#101012")})
+		if open then
+			dot.Visible=false follow() render(true)
+			pop.Visible=true popScale.Scale=fitScale*.6
+			tween(popScale,.45,{Scale=fitScale},Enum.EasingStyle.Back)
+			tween(pop,.25,{GroupTransparency=0})
+			tween(edge,.3,{Transparency=.6})
+		else
+			tween(popScale,.25,{Scale=fitScale*.6},Enum.EasingStyle.Back,Enum.EasingDirection.In)
+			tween(pop,.25,{GroupTransparency=1},Enum.EasingStyle.Quad,Enum.EasingDirection.In)
+			tween(edge,.2,{Transparency=1})
+			task.delay(.27,function() if g==gen then pop.Visible=false end end)
+		end
+	end
+
+	btn.Activated:Connect(function()
+		swing(icon)
+		btnScale.Scale=.82
+		tween(btnScale,.35,{Scale=1},Enum.EasingStyle.Back)
+		setOpen(not isOpen)
+	end)
+
+	local clearing=false
+	clear.Activated:Connect(function()
+		if clearing or #history==0 then return end
+		clearing=true
+		for i,row in ipairs(cards) do
+			task.delay(math.min(i-1,5)*.05,function() if row.Parent then tween(row,.25,{Position=UDim2.fromOffset(PW,0)},Enum.EasingStyle.Quint,Enum.EasingDirection.In) end end)
+		end
+		local count=#history
+		task.delay(.52,function()
+			-- hanya hapus yang tadi terlihat, notifikasi yang baru masuk tetap ada
+			for _=1,math.min(count,#history) do table.remove(history) end
+			clearing=false dot.Visible=false render(false)
+		end)
+	end)
+
+	-- tutup kalau pencet di luar panel
+	local outside=UIS.InputBegan:Connect(function(input)
+		if not isOpen then return end
+		if input.UserInputType~=Enum.UserInputType.MouseButton1 and input.UserInputType~=Enum.UserInputType.Touch then return end
+		local q=input.Position
+		local function inside(o) local a,z=o.AbsolutePosition,o.AbsoluteSize return q.X>=a.X and q.X<=a.X+z.X and q.Y>=a.Y and q.Y<=a.Y+z.Y end
+		if not inside(pop) and not inside(btn) then setOpen(false) end
+	end)
+	gui.Destroying:Connect(function() outside:Disconnect() end)
+
+	notifAdd=function(key,title,content,iconName)
+		local entry
+		for i,h in ipairs(history) do
+			if h.key==key then entry=table.remove(history,i) break end
+		end
+		if entry then entry.count=entry.count+1
+		else entry={key=key,title=title,content=content,icon=iconName,count=1} end
+		entry.time=os.date("%H:%M")
+		table.insert(history,1,entry)
+		if #history>30 then table.remove(history) end
+		swing(icon)
+		if isOpen then render(false) else dot.Visible=true end
+	end
+end
+
+-- window:Notify("text",3)
+-- window:Notify({title="",content="",icon="",duration=3,canClose=true,actions={{title="OK",callback=function() end}}})
+-- duration=0 : tetap tampil sampai ditutup
+function window:Notify(opts,duration)
+	if type(opts)=="string" then opts={content=opts,duration=duration} end
+	local life=opts.duration or window.duration or 3
+	local title,content=tostring(opts.title or "Xyro"),tostring(opts.content or "")
+	local key=title.."\0"..content
+	notifAdd(key,title,content,opts.icon or "bell")
+	if active[key] then active[key]() return end
+	notifOrder=notifOrder+1
+	local slot=make("Frame",{Size=UDim2.new(1,0,0,0),BackgroundTransparency=1,LayoutOrder=-notifOrder,ZIndex=100},holder)
+	local away=window.notifSide=="Left" and -2 or 2
+	local card=make("Frame",{Position=UDim2.new(away,0,0,0),Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,BackgroundColor3=Color3.new(1,1,1),BorderSizePixel=0,ZIndex=101},slot)
+	round(card,NRADIUS)
+	local edge=stroke(card,Color3.new(1,1,1))
+	gradient(edge,90,{ColorSequenceKeypoint.new(0,hex("#55555F")),ColorSequenceKeypoint.new(.5,hex("#2A2A2E")),ColorSequenceKeypoint.new(1,hex("#17171A"))})
+	gradient(card,115,{ColorSequenceKeypoint.new(0,hex("#1D1D21")),ColorSequenceKeypoint.new(.35,hex("#0B0B0D")),ColorSequenceKeypoint.new(.7,hex("#040405")),ColorSequenceKeypoint.new(1,hex("#15151A"))})
+
+	local body=make("Frame",{Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,BackgroundTransparency=1,ZIndex=102},card)
+	make("UIListLayout",{SortOrder=Enum.SortOrder.LayoutOrder},body)
+	local row=make("Frame",{Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,BackgroundTransparency=1,LayoutOrder=1,ZIndex=102},body)
+	local iconBox=make("Frame",{Size=UDim2.fromOffset(40,40),BackgroundTransparency=1,ZIndex=102},row)
+	local bell=lucideIcon(iconBox,opts.icon or "bell",20,20,20,GREEN) bell.ZIndex=103 bell.AnchorPoint=Vector2.new(.5,.5)
+	local col=make("Frame",{AnchorPoint=Vector2.new(1,0),Position=UDim2.fromScale(1,0),Size=UDim2.new(1,-30,0,0),AutomaticSize=Enum.AutomaticSize.Y,BackgroundTransparency=1,ZIndex=102},row)
+	make("UIListLayout",{Padding=UDim.new(0,2),SortOrder=Enum.SortOrder.LayoutOrder},col)
+	make("UIPadding",{PaddingTop=UDim.new(0,9),PaddingBottom=UDim.new(0,9),PaddingLeft=UDim.new(0,11),PaddingRight=UDim.new(0,11)},col)
+	local function line(str,size,font,color,order)
+		return make("TextLabel",{Text=str,Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,BackgroundTransparency=1,Font=font,TextSize=size,TextColor3=color,TextXAlignment=Enum.TextXAlignment.Left,TextWrapped=true,LayoutOrder=order,ZIndex=103},col)
+	end
+	local t=line(opts.title or "Xyro",13,BOLD,LIGHT,1)
+	local d=opts.content and line(opts.content,11,Enum.Font.GothamMedium,GRAY,2)
+
+	local closed=false
+	local function close()
+		if closed or not slot.Parent then return end
+		closed=true
+		active[key]=nil
+		tween(card,.6,{Position=UDim2.new(away,0,0,0)})
+		tween(slot,.5,{Size=UDim2.new(1,0,0,-NPAD)})
+		task.delay(.6,function() slot:Destroy() end)
+	end
+
+	if opts.actions and #opts.actions>0 then
+		local actions=make("Frame",{Size=UDim2.new(1,0,0,38),BackgroundTransparency=1,LayoutOrder=2,ZIndex=102},body)
+		local n=#opts.actions
+		for k,a in ipairs(opts.actions) do
+			local b=make("TextButton",{Text=a.title or "OK",Position=UDim2.new((k-1)/n,6,0,0),Size=UDim2.new(1/n,-9,0,30),BackgroundColor3=hex("#23232B"),Font=BOLD,TextSize=11,TextColor3=LIGHT,BorderSizePixel=0,ZIndex=104},actions)
+			round(b,10) stroke(b,hex("#34343E"))
+			b.Activated:Connect(function() if a.callback then a.callback() end close() end)
+		end
+	end
+
+	-- garis durasi hijau di atas, bergerak ke kanan selama "duration" detik
+	local track=make("Frame",{Position=UDim2.fromOffset(18,1),Size=UDim2.new(1,-34,0,3),BackgroundColor3=hex("#26262E"),BorderSizePixel=0,Visible=life>0,ZIndex=106},card)
+	round(track,2)
+	local bar=make("Frame",{Size=UDim2.fromScale(0,1),BackgroundColor3=GREEN,BorderSizePixel=0,ZIndex=107},track)
+	round(bar,2)
+
+	if opts.canClose~=false then
+		local x=make("TextButton",{Text="",AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromOffset(4,4),Size=UDim2.fromOffset(22,22),BackgroundColor3=CARD2,AutoButtonColor=true,BorderSizePixel=0,ZIndex=110},card)
+		round(x,11) stroke(x,hex("#3A3A42"))
+		lucideIcon(x,"x",4,4,13,GRAY).ZIndex=111
+		x.Activated:Connect(close)
+	end
+
+	local function fit()
+		if not closed then tween(slot,.3,{Size=UDim2.new(1,0,0,card.AbsoluteSize.Y/holderScale.Scale)}) end
+	end
+	card:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
+	task.defer(fit)
+	tween(card,.55,{Position=UDim2.new(0,0,0,0)})
+	local timer=0
+	local function startTimer()
+		if life<=0 then return end
+		timer=timer+1 local tk=timer
+		tween(bar,0,{Size=UDim2.fromScale(0,1)})
+		bar.Size=UDim2.fromScale(0,1)
+		tween(bar,life,{Size=UDim2.fromScale(1,1)},Enum.EasingStyle.Linear)
+		task.delay(life,function() if tk==timer then close() end end)
+	end
+	startTimer()
+
+	-- notifikasi yang sama: ditumpuk, angka bertambah, waktu diulang
+	local extra,badge=0,nil
+	active[key]=function()
+		extra=extra+1
+		if not badge then
+			badge=text(card,"",UDim2.new(1,-24,0,-7),UDim2.fromOffset(28,18),10,hex("#0B0B0D"),Enum.TextXAlignment.Center)
+			badge.ZIndex=111 badge.BackgroundTransparency=0 badge.BackgroundColor3=GREEN
+			round(badge,9)
+		end
+		badge.Text="+"..extra
+		startTimer()
+		swing(bell)
+	end
+
+	-- ikon goyang dan isi diketik
+	task.delay(.25,swing,bell)
+	t.TextTransparency=1
+	tween(t,.5,{TextTransparency=0})
+	if d then
+		d.MaxVisibleGraphemes=0
+		task.spawn(function()
+			task.wait(.2)
+			local total=utf8.len(d.Text) or #d.Text
+			for n=1,total do
+				if not slot.Parent then return end
+				d.MaxVisibleGraphemes=n
+				task.wait(math.min(.025,.7/total))
+			end
+			d.MaxVisibleGraphemes=-1
+		end)
+	end
+end
+
+function window.setNotifSide(v)
+	if type(v)=="table" then v=v[1] end
+	local left=v=="Left"
+	window.notifSide=left and "Left" or "Right"
+	holder.AnchorPoint=Vector2.new(left and 0 or 1,0)
+	holder.Position=left and UDim2.new(0,NPAD,0,62) or UDim2.new(1,-NPAD,0,62)
+end
+
+-- TAG: label kecil di header
+-- RETURN
+window.Home=newTab("Home")
+window.Elements=newTab("Elements")
+window.Settings=newTab("Settings")
+return window
