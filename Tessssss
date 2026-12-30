@@ -72,7 +72,7 @@ scale:GetPropertyChangedSignal("Scale"):Connect(syncShadow)
 syncShadow()
 local maximized=false
 local mainPos
-local defaultSize=100
+local defaultSize=90
 local userScale=defaultSize/100
 local function baseScale() local cam=workspace.CurrentCamera local v=cam and cam.ViewportSize or Vector2.new(1280,720) return math.min(1,(v.X-190)/660,(v.Y-56)/500)*userScale end
 local function maxScale() local cam=workspace.CurrentCamera local v=cam and cam.ViewportSize or Vector2.new(1280,720) return math.min(1.8,(v.X-16)/660,(v.Y-72)/392) end
